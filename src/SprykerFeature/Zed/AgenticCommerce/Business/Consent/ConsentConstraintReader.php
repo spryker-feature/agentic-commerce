@@ -62,7 +62,12 @@ class ConsentConstraintReader implements ConsentConstraintReaderInterface
             $agenticCommerceConsentTransfer->setConstraints(new ArrayObject($this->filterDeclaredConstraints(
                 $agenticCommerceConsentConstraintTransfersByIdConsent[$agenticCommerceConsentTransfer->getIdAgenticCommerceConsentOrFail()] ?? [],
             )));
-            $this->expandConstraintsWithValueLabels($agenticCommerceConsentTransfer, $constraintFieldTransfersByKey);
+        }
+
+        $selectedValuesByConstraintFieldKey = $this->getSelectedValuesByConstraintFieldKey($agenticCommerceConsentCollectionTransfer);
+
+        foreach ($agenticCommerceConsentCollectionTransfer->getAgenticCommerceConsents() as $agenticCommerceConsentTransfer) {
+            $this->expandConstraintsWithValueLabels($agenticCommerceConsentTransfer, $constraintFieldTransfersByKey, $selectedValuesByConstraintFieldKey);
         }
 
         return $agenticCommerceConsentCollectionTransfer;
@@ -92,13 +97,16 @@ class ConsentConstraintReader implements ConsentConstraintReaderInterface
 
     /**
      * The name shown for a selected value comes from the options of the constraint's own field; a value without an option is shown as it is.
-     * A field definition can load its options, so it is built once per constraint type, store, principal and granted scopes within one call.
+     * A field definition can load its options, so it is built once per constraint type, store, principal and granted scopes within one call,
+     * and only for the values selected in the listed consents.
      *
      * @param array<string, \Generated\Shared\Transfer\AgenticCommerceConstraintFieldTransfer> $constraintFieldTransfersByKey
+     * @param array<string, list<string>> $selectedValuesByConstraintFieldKey
      */
     protected function expandConstraintsWithValueLabels(
         AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer,
-        array &$constraintFieldTransfersByKey
+        array &$constraintFieldTransfersByKey,
+        array $selectedValuesByConstraintFieldKey
     ): void {
         foreach ($agenticCommerceConsentTransfer->getConstraints() as $agenticCommerceConsentConstraintTransfer) {
             $agenticCommerceConsentConstraintPlugin = $this->findConstraintPlugin($agenticCommerceConsentConstraintTransfer->getTypeOrFail());
@@ -116,7 +124,8 @@ class ConsentConstraintReader implements ConsentConstraintReaderInterface
                             ->setPrincipalReference($agenticCommerceConsentTransfer->getPrincipalReference()),
                     )
                     ->setScopes($agenticCommerceConsentTransfer->getGrantedScopes())
-                    ->setStoreName($agenticCommerceConsentTransfer->getStoreName()),
+                    ->setStoreName($agenticCommerceConsentTransfer->getStoreName())
+                    ->setOptionKeys($selectedValuesByConstraintFieldKey[$constraintFieldKey] ?? []),
             );
             $valueKey = $constraintFieldTransfer->getValueKey();
 
@@ -132,6 +141,28 @@ class ConsentConstraintReader implements ConsentConstraintReaderInterface
 
             $agenticCommerceConsentConstraintTransfer->setValueLabels($valueLabels);
         }
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    protected function getSelectedValuesByConstraintFieldKey(AgenticCommerceConsentCollectionTransfer $agenticCommerceConsentCollectionTransfer): array
+    {
+        $selectedValuesByConstraintFieldKey = [];
+
+        foreach ($agenticCommerceConsentCollectionTransfer->getAgenticCommerceConsents() as $agenticCommerceConsentTransfer) {
+            foreach ($agenticCommerceConsentTransfer->getConstraints() as $agenticCommerceConsentConstraintTransfer) {
+                $constraintFieldKey = $this->buildConstraintFieldKey($agenticCommerceConsentConstraintTransfer->getTypeOrFail(), $agenticCommerceConsentTransfer);
+
+                foreach (array_filter($agenticCommerceConsentConstraintTransfer->getValue(), 'is_array') as $listValue) {
+                    foreach ($listValue as $selectedValue) {
+                        $selectedValuesByConstraintFieldKey[$constraintFieldKey][(string)$selectedValue] = (string)$selectedValue;
+                    }
+                }
+            }
+        }
+
+        return array_map('array_values', $selectedValuesByConstraintFieldKey);
     }
 
     protected function buildConstraintFieldKey(string $constraintType, AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): string

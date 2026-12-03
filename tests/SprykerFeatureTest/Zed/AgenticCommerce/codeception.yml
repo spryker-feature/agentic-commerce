@@ -71,3 +71,4 @@ suites:
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceHousekeepingHelper
                 - \SprykerTest\Shared\Quote\Helper\PersistentQuoteHelper
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceCartHandoffHelper
+                - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceCheckoutHelper

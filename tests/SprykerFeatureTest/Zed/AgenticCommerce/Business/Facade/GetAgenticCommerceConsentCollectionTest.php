@@ -67,6 +67,8 @@ class GetAgenticCommerceConsentCollectionTest extends Unit
 
     protected const string OPTION_LABEL = 'Option label';
 
+    protected const string OTHER_OPTION_VALUE = 'other-option-value';
+
     protected AgenticCommerceBusinessTester $tester;
 
     public function testGivenConsentsOfTwoCustomersWhenFilteringByCustomerReferenceThenOnlyThatCustomersConsentsAreReturned(): void
@@ -348,6 +350,32 @@ class GetAgenticCommerceConsentCollectionTest extends Unit
         foreach ($collectionTransfer->getAgenticCommerceConsents() as $consentTransfer) {
             $this->assertSame([static::OPTION_VALUE => static::OPTION_LABEL], $consentTransfer->getConstraints()->offsetGet(0)->getValueLabels());
         }
+    }
+
+    public function testGivenTwoConsentsOfOnePrincipalWithDifferentSelectedValuesWhenGettingThenTheFieldDefinitionIsAskedForTheseValuesOnly(): void
+    {
+        // Arrange
+        $constraintPlugin = new FakeAuthorizationDetailsAwareConstraintPlugin();
+        $this->tester->setConsentConstraintPlugins([$constraintPlugin]);
+        $customerTransfer = $this->tester->haveAgenticCommerceCustomer();
+
+        foreach ([static::OPTION_VALUE, static::OTHER_OPTION_VALUE] as $selectedValue) {
+            $this->tester->haveAgenticCommerceConsentConstraint(
+                $this->tester->haveAgenticCommerceConsentForCustomer($customerTransfer),
+                FakeAuthorizationDetailsAwareConstraintPlugin::TYPE,
+                [FakeAuthorizationDetailsAwareConstraintPlugin::VALUE_KEY_ITEMS => [$selectedValue]],
+            );
+        }
+
+        // Act
+        $this->tester->getFacade()->getAgenticCommerceConsentCollection(
+            $this->createCriteria((new AgenticCommerceConsentConditionsTransfer())->addCustomerReference($customerTransfer->getCustomerReferenceOrFail())),
+        );
+
+        // Assert
+        $optionKeys = $constraintPlugin->findLastFieldDefinitionRequest()->getOptionKeys();
+        sort($optionKeys);
+        $this->assertSame([static::OPTION_VALUE, static::OTHER_OPTION_VALUE], $optionKeys);
     }
 
     protected function haveCustomerWithConsents(int $consentCount): string

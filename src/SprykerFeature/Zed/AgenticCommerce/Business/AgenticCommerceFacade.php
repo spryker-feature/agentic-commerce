@@ -343,8 +343,8 @@ class AgenticCommerceFacade extends AbstractFacade implements AgenticCommerceFac
     public function findAgenticCommerceRequestConsentUuid(): ?string
     {
         return $this->getFactory()
-            ->createRequestConsentUuidReader()
-            ->findRequestConsentUuid();
+            ->createRequestConsentContext()
+            ->findConsentUuid();
     }
 
     /**

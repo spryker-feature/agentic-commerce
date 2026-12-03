@@ -9,13 +9,13 @@ declare(strict_types = 1);
 
 namespace SprykerFeature\Zed\AgenticCommerce\Business\Request;
 
-class RequestConsentUuidReader implements RequestConsentUuidReaderInterface
+class RequestConsentContext implements RequestConsentContextInterface
 {
     public function __construct(protected ?string $requestConsentUuid)
     {
     }
 
-    public function findRequestConsentUuid(): ?string
+    public function findConsentUuid(): ?string
     {
         return $this->requestConsentUuid;
     }

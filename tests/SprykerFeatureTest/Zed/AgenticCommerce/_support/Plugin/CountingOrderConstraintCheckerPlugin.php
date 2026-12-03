@@ -35,11 +35,11 @@ class CountingOrderConstraintCheckerPlugin implements AgenticCommerceOrderConstr
         AgenticCommerceConsentConstraintTransfer $consentConstraintTransfer,
         QuoteTransfer $quoteTransfer,
         AgenticCommerceConsentTransfer $consentTransfer
-    ): ?AgenticCommerceOrderPlacementCheckTransfer {
+    ): AgenticCommerceOrderPlacementCheckTransfer {
         $this->checkCount++;
 
         if ($this->refusalReason === null) {
-            return null;
+            return (new AgenticCommerceOrderPlacementCheckTransfer())->setResult(AgenticCommerceConfig::RESULT_ALLOWED);
         }
 
         return (new AgenticCommerceOrderPlacementCheckTransfer())

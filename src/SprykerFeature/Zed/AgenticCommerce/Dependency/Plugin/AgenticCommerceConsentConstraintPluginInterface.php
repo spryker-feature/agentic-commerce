@@ -49,6 +49,7 @@ interface AgenticCommerceConsentConstraintPluginInterface
     /**
      * Specification:
      * - Describes the consent-page field: label, input kind, currency, optional hint.
+     * - When `AgenticCommerceConstraintFieldRequestTransfer.optionKeys` is set, the field's options may be limited to these keys.
      *
      * @api
      */

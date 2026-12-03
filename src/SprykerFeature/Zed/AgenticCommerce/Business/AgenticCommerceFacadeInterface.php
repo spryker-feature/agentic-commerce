@@ -259,7 +259,7 @@ interface AgenticCommerceFacadeInterface
      * - Returns consents filtered by `AgenticCommerceConsentCriteriaTransfer.agenticCommerceConsentConditions`.
      * - Filters by `uuids`, `customerReferences`, `principalTypes`, `principalReferences` and `clientIdentifiers` when provided; several conditions apply together.
      * - Filters by `statuses` using the effective status: a consent past `expiresAt` counts as `expired`, never as `active`.
-     * - Returns each consent with its effective status, principal, client, store name and its constraints (see `getAgenticCommerceConsentConstraints()`), with value labels from the constraint plugins' field definitions.
+     * - Returns each consent with its effective status, principal, client, store name and its constraints (see `getAgenticCommerceConsentConstraints()`), with value labels from the constraint plugins' field definitions, asked once per constraint type, store, principal and granted scopes with the selected values as `optionKeys`.
      * - Sorts by `createdAt`, `expiresAt` or `lastUsedAt` via `sortCollection`; other fields are ignored; defaults to newest first.
      * - Supports offset/limit and page/maxPerPage pagination.
      *

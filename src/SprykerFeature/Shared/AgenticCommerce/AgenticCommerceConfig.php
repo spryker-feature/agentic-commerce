@@ -223,6 +223,8 @@ class AgenticCommerceConfig extends AbstractSharedConfig
 
     public const string REASON_DELIVERY_ADDRESS_NOT_ALLOWED = 'delivery_address_not_allowed';
 
+    public const string REASON_NOT_CHECKED = 'not_checked';
+
     public const string CHECKOUT_ERROR_PREFIX = 'agentic_commerce.checkout.';
 
     public const string APPROVAL_STATUS_NONE = 'none';

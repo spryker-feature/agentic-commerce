@@ -30,7 +30,7 @@ interface AgenticCommerceOrderConstraintCheckerPluginInterface
     /**
      * Specification:
      * - Checks the quote against one stored constraint of the consent.
-     * - Returns null when the quote passes, otherwise a refused check with a reason.
+     * - Returns result `allowed` when the quote passes, otherwise a refused check with a reason.
      *
      * @api
      */
@@ -38,5 +38,5 @@ interface AgenticCommerceOrderConstraintCheckerPluginInterface
         AgenticCommerceConsentConstraintTransfer $agenticCommerceConsentConstraintTransfer,
         QuoteTransfer $quoteTransfer,
         AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer
-    ): ?AgenticCommerceOrderPlacementCheckTransfer;
+    ): AgenticCommerceOrderPlacementCheckTransfer;
 }

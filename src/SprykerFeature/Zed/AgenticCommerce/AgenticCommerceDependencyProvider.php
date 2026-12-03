@@ -53,6 +53,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
 
     public const string FACADE_PERMISSION = 'FACADE_PERMISSION';
 
+    public const string FACADE_MONEY = 'FACADE_MONEY';
+
     public const string SERVICE_UTIL_ENCODING = 'SERVICE_UTIL_ENCODING';
 
     public const string SERVICE_AGENTIC_COMMERCE = 'SERVICE_AGENTIC_COMMERCE';
@@ -110,6 +112,7 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addQuoteFacade($container);
         $container = $this->addQuoteApprovalFacade($container);
         $container = $this->addPermissionFacade($container);
+        $container = $this->addMoneyFacade($container);
         $container = $this->addUtilEncodingService($container);
         $container = $this->addAgenticCommerceService($container);
         $container = $this->addAgenticCommerceScopeProviderPlugins($container);
@@ -287,6 +290,15 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
     {
         $container->set(static::FACADE_PERMISSION, function (Container $container) {
             return $container->getLocator()->permission()->facade();
+        });
+
+        return $container;
+    }
+
+    protected function addMoneyFacade(Container $container): Container
+    {
+        $container->set(static::FACADE_MONEY, function (Container $container) {
+            return $container->getLocator()->money()->facade();
         });
 
         return $container;

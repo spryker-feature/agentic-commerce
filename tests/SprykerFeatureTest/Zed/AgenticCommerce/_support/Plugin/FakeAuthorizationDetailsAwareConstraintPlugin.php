@@ -27,6 +27,8 @@ class FakeAuthorizationDetailsAwareConstraintPlugin implements AgenticCommerceAu
 
     protected int $fieldDefinitionCallCount = 0;
 
+    protected ?AgenticCommerceConstraintFieldRequestTransfer $lastFieldDefinitionRequestTransfer = null;
+
     /**
      * @param list<\Generated\Shared\Transfer\ErrorTransfer> $validationErrorTransfers
      * @param array<string, string> $options
@@ -65,6 +67,7 @@ class FakeAuthorizationDetailsAwareConstraintPlugin implements AgenticCommerceAu
         AgenticCommerceConstraintFieldRequestTransfer $constraintFieldRequestTransfer
     ): AgenticCommerceConstraintFieldTransfer {
         $this->fieldDefinitionCallCount++;
+        $this->lastFieldDefinitionRequestTransfer = $constraintFieldRequestTransfer;
 
         return (new AgenticCommerceConstraintFieldTransfer())
             ->setValueKey(static::VALUE_KEY_ITEMS)
@@ -95,5 +98,10 @@ class FakeAuthorizationDetailsAwareConstraintPlugin implements AgenticCommerceAu
     public function getFieldDefinitionCallCount(): int
     {
         return $this->fieldDefinitionCallCount;
+    }
+
+    public function findLastFieldDefinitionRequest(): ?AgenticCommerceConstraintFieldRequestTransfer
+    {
+        return $this->lastFieldDefinitionRequestTransfer;
     }
 }

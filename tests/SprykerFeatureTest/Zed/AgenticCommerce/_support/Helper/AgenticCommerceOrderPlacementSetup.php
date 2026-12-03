@@ -25,7 +25,8 @@ class AgenticCommerceOrderPlacementSetup
         protected ?AgenticCommerceConsentTransfer $consentTransfer = null,
         protected ?CustomerTransfer $customerTransfer = null,
         protected ?CompanyUserTransfer $otherCompanyUserTransfer = null,
-        protected ?int $latestTermsEventId = null
+        protected ?int $latestTermsEventId = null,
+        protected ?CompanyUserTransfer $approverCompanyUserTransfer = null
     ) {
     }
 
@@ -67,6 +68,11 @@ class AgenticCommerceOrderPlacementSetup
     public function getOtherCompanyUser(): CompanyUserTransfer
     {
         return $this->otherCompanyUserTransfer ?? throw new LogicException('The setup has no other company user.');
+    }
+
+    public function getApproverCompanyUser(): CompanyUserTransfer
+    {
+        return $this->approverCompanyUserTransfer ?? throw new LogicException('The setup has no approver.');
     }
 
     public function getStoreName(): string

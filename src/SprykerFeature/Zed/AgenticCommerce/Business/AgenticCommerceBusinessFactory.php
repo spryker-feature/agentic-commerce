@@ -10,14 +10,21 @@ declare(strict_types = 1);
 namespace SprykerFeature\Zed\AgenticCommerce\Business;
 
 use GuzzleHttp\ClientInterface;
+use Lcobucci\Clock\Clock;
+use Lcobucci\Clock\SystemClock;
 use Spryker\Shared\Log\LoggerTrait;
+use Spryker\Zed\Category\Business\CategoryFacadeInterface;
 use Spryker\Zed\CompanyRole\Business\CompanyRoleFacadeInterface;
 use Spryker\Zed\CompanyUser\Business\CompanyUserFacadeInterface;
 use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
+use Spryker\Zed\Merchant\Business\MerchantFacadeInterface;
+use Spryker\Zed\Money\Business\MoneyFacadeInterface;
 use Spryker\Zed\Oauth\Business\OauthFacadeInterface;
 use Spryker\Zed\OauthCodeFlow\Business\OauthCodeFlowFacadeInterface;
 use Spryker\Zed\Permission\Business\PermissionFacadeInterface;
+use Spryker\Zed\ProductCategory\Business\ProductCategoryFacadeInterface;
+use Spryker\Zed\QuoteApproval\Business\QuoteApprovalFacadeInterface;
 use Spryker\Zed\Store\Business\StoreFacadeInterface;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Service\AgenticCommerce\AgenticCommerceServiceInterface;
@@ -66,6 +73,39 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RedirectUriMatcher
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RedirectUriMatcherInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RequestedScopeNarrower;
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RequestedScopeNarrowerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Attribution\OrderAttributionReader;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Attribution\OrderAttributionReaderInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Attribution\OrderAttributionWriter;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Attribution\OrderAttributionWriterInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Budget\OrderBudgetLockedChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Budget\OrderBudgetLockedCheckerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Budget\OrderBudgetPeriodResolver;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Budget\OrderBudgetPeriodResolverInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Budget\OrderBudgetSaveOrderGuard;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Budget\OrderBudgetSaveOrderGuardInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\CategoryAllowlistChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\CheckoutConditionChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\CheckoutConditionCheckerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\ConsentOwnerOrderPlacementRule;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\CustomerOrderGrandTotalLimitOrderPlacementRule;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\MerchantAllowlistChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderBudgetChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderConstraintCheckerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderConstraintCheckerPluginExecutor;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderGrandTotalLimitChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderPlacementChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderPlacementCheckerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderPlacementCheckerPluginExecutor;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderPlacementRuleInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderPlaceScopeOrderPlacementRule;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\QuoteApprovalOrderPlacementChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Constraint\CategoryAllowlistConstraint;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Constraint\ConsentConstraintInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Constraint\MerchantAllowlistConstraint;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Constraint\OrderBudgetConstraint;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Constraint\OrderGrandTotalLimitConstraint;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Limit\CompanyUserOrderGrandTotalLimitReader;
+use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Limit\OrderGrandTotalLimitReaderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentAuthorizationCodeIssuer;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentAuthorizationCodeIssuerInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentCacheInvalidator;
@@ -98,8 +138,8 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Key\KeyPairDistinctnessValidator
 use SprykerFeature\Zed\AgenticCommerce\Business\Key\KeyPairDistinctnessValidatorInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Key\RefreshTokenEncryptionKeyDistinctnessValidator;
 use SprykerFeature\Zed\AgenticCommerce\Business\Key\RefreshTokenEncryptionKeyDistinctnessValidatorInterface;
-use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentUuidReader;
-use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentUuidReaderInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContext;
+use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContextInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Scope\SupportedScopeReader;
 use SprykerFeature\Zed\AgenticCommerce\Business\Scope\SupportedScopeReaderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\ScopeFilter\CompanyRolePermission\CompanyRolePermissionScopeFilter;
@@ -358,6 +398,165 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         return new ConsentConstraintReader($this->getAgenticCommerceConsentConstraintPlugins(), $this->getRepository());
     }
 
+    public function createOrderGrandTotalLimitConstraint(): ConsentConstraintInterface
+    {
+        return new OrderGrandTotalLimitConstraint($this->getAgenticCommerceOrderPlacementCheckerPlugins());
+    }
+
+    public function createOrderPlacementChecker(): OrderPlacementCheckerInterface
+    {
+        return new OrderPlacementChecker(
+            $this->getRepository(),
+            $this->createConsentConstraintReader(),
+            $this->createRequestConsentContext(),
+            $this->getOrderPlacementRules(),
+            $this->getLogger(),
+        );
+    }
+
+    /**
+     * @return list<\SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Checker\OrderPlacementRuleInterface>
+     */
+    public function getOrderPlacementRules(): array
+    {
+        return [
+            $this->createConsentOwnerOrderPlacementRule(),
+            $this->createOrderPlaceScopeOrderPlacementRule(),
+            $this->createCustomerOrderGrandTotalLimitOrderPlacementRule(),
+            $this->createOrderConstraintCheckerPluginExecutor(),
+            $this->createOrderPlacementCheckerPluginExecutor(),
+        ];
+    }
+
+    public function createConsentOwnerOrderPlacementRule(): OrderPlacementRuleInterface
+    {
+        return new ConsentOwnerOrderPlacementRule();
+    }
+
+    public function createOrderPlaceScopeOrderPlacementRule(): OrderPlacementRuleInterface
+    {
+        return new OrderPlaceScopeOrderPlacementRule();
+    }
+
+    public function createCustomerOrderGrandTotalLimitOrderPlacementRule(): OrderPlacementRuleInterface
+    {
+        return new CustomerOrderGrandTotalLimitOrderPlacementRule();
+    }
+
+    public function createOrderConstraintCheckerPluginExecutor(): OrderPlacementRuleInterface
+    {
+        return new OrderConstraintCheckerPluginExecutor($this->getAgenticCommerceOrderConstraintCheckerPlugins(), $this->getLogger());
+    }
+
+    public function createOrderPlacementCheckerPluginExecutor(): OrderPlacementRuleInterface
+    {
+        return new OrderPlacementCheckerPluginExecutor($this->getAgenticCommerceOrderPlacementCheckerPlugins(), $this->getLogger());
+    }
+
+    public function createOrderGrandTotalLimitChecker(): OrderConstraintCheckerInterface
+    {
+        return new OrderGrandTotalLimitChecker($this->getMoneyFacade());
+    }
+
+    public function createMerchantAllowlistConstraint(): ConsentConstraintInterface
+    {
+        return new MerchantAllowlistConstraint($this->getMerchantFacade());
+    }
+
+    public function createMerchantAllowlistChecker(): OrderConstraintCheckerInterface
+    {
+        return new MerchantAllowlistChecker($this->getConfig());
+    }
+
+    public function createCategoryAllowlistConstraint(): ConsentConstraintInterface
+    {
+        return new CategoryAllowlistConstraint($this->getCategoryFacade(), $this->getStoreFacade());
+    }
+
+    public function createCategoryAllowlistChecker(): OrderConstraintCheckerInterface
+    {
+        return new CategoryAllowlistChecker($this->getCategoryFacade(), $this->getProductCategoryFacade());
+    }
+
+    public function createOrderBudgetConstraint(): ConsentConstraintInterface
+    {
+        return new OrderBudgetConstraint();
+    }
+
+    public function createOrderBudgetChecker(): OrderConstraintCheckerInterface
+    {
+        return new OrderBudgetChecker(
+            $this->getRepository(),
+            $this->createOrderBudgetPeriodResolver(),
+            $this->getStoreFacade(),
+            $this->getMoneyFacade(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createOrderBudgetLockedChecker(): OrderBudgetLockedCheckerInterface
+    {
+        return new OrderBudgetLockedChecker(
+            $this->createRequestConsentContext(),
+            $this->getRepository(),
+            $this->createConsentConstraintReader(),
+            $this->createOrderBudgetChecker(),
+        );
+    }
+
+    public function createOrderBudgetSaveOrderGuard(): OrderBudgetSaveOrderGuardInterface
+    {
+        return new OrderBudgetSaveOrderGuard($this->createOrderBudgetLockedChecker(), $this->createRequestConsentContext());
+    }
+
+    public function createOrderBudgetPeriodResolver(): OrderBudgetPeriodResolverInterface
+    {
+        return new OrderBudgetPeriodResolver($this->getClock());
+    }
+
+    public function getClock(): Clock
+    {
+        return SystemClock::fromUTC();
+    }
+
+    public function createCheckoutConditionChecker(): CheckoutConditionCheckerInterface
+    {
+        return new CheckoutConditionChecker(
+            $this->createRequestConsentContext(),
+            $this->createOrderPlacementChecker(),
+        );
+    }
+
+    public function createOrderAttributionWriter(): OrderAttributionWriterInterface
+    {
+        return new OrderAttributionWriter(
+            $this->createRequestConsentContext(),
+            $this->createConsentEventReader(),
+            $this->getEntityManager(),
+        );
+    }
+
+    public function createOrderAttributionReader(): OrderAttributionReaderInterface
+    {
+        return new OrderAttributionReader($this->getRepository(), $this->createConsentEventReader());
+    }
+
+    public function createQuoteApprovalOrderPlacementChecker(): OrderPlacementCheckerInterface
+    {
+        return new QuoteApprovalOrderPlacementChecker(
+            $this->getCompanyUserFacade(),
+            $this->getQuoteApprovalFacade(),
+        );
+    }
+
+    public function createCompanyUserOrderGrandTotalLimitReader(): OrderGrandTotalLimitReaderInterface
+    {
+        return new CompanyUserOrderGrandTotalLimitReader(
+            $this->getCompanyUserFacade(),
+            $this->getPermissionFacade(),
+        );
+    }
+
     public function createPrincipalResolver(): PrincipalResolverInterface
     {
         return new PrincipalResolver($this->getAgenticCommercePrincipalResolverPlugins());
@@ -426,9 +625,9 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         );
     }
 
-    public function createRequestConsentUuidReader(): RequestConsentUuidReaderInterface
+    public function createRequestConsentContext(): RequestConsentContextInterface
     {
-        return new RequestConsentUuidReader($this->getRequestConsentUuid());
+        return new RequestConsentContext($this->getRequestConsentUuid());
     }
 
     public function getRequestConsentUuid(): ?string
@@ -466,14 +665,39 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_COMPANY_ROLE);
     }
 
+    public function getQuoteApprovalFacade(): QuoteApprovalFacadeInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_QUOTE_APPROVAL);
+    }
+
     public function getPermissionFacade(): PermissionFacadeInterface
     {
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_PERMISSION);
     }
 
+    public function getMoneyFacade(): MoneyFacadeInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_MONEY);
+    }
+
     public function getAgenticCommerceClient(): AgenticCommerceClientInterface
     {
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::CLIENT_AGENTIC_COMMERCE);
+    }
+
+    public function getMerchantFacade(): MerchantFacadeInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_MERCHANT);
+    }
+
+    public function getCategoryFacade(): CategoryFacadeInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_CATEGORY);
+    }
+
+    public function getProductCategoryFacade(): ProductCategoryFacadeInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_PRODUCT_CATEGORY);
     }
 
     public function getStoreFacade(): StoreFacadeInterface
@@ -524,5 +748,21 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     public function getAgenticCommerceConsentConstraintPlugins(): array
     {
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_CONSENT_CONSTRAINT);
+    }
+
+    /**
+     * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceOrderConstraintCheckerPluginInterface>
+     */
+    public function getAgenticCommerceOrderConstraintCheckerPlugins(): array
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_ORDER_CONSTRAINT_CHECKER);
+    }
+
+    /**
+     * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceOrderPlacementCheckerPluginInterface>
+     */
+    public function getAgenticCommerceOrderPlacementCheckerPlugins(): array
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_ORDER_PLACEMENT_CHECKER);
     }
 }

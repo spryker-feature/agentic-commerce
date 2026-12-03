@@ -231,6 +231,7 @@
         <property name="scopes" type="string[]" singular="scope"/>
         <property name="storeName" type="string"/>
         <property name="currencyCode" type="string"/>
+        <property name="optionKeys" type="string[]" singular="optionKey"/>
     </transfer>
 
     <transfer name="AgenticCommerceConstraintField" strict="true">
@@ -813,6 +814,11 @@
     <transfer name="Currency">
         <property name="code" type="string"/>
         <property name="fractionDigits" type="int"/>
+    </transfer>
+
+    <transfer name="Money">
+        <property name="amount" type="string"/>
+        <property name="currency" type="Currency"/>
     </transfer>
 
     <transfer name="Totals">
