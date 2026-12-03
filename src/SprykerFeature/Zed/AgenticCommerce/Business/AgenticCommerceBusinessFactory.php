@@ -29,6 +29,7 @@ use Spryker\Zed\Oauth\Business\OauthFacadeInterface;
 use Spryker\Zed\OauthCodeFlow\Business\OauthCodeFlowFacadeInterface;
 use Spryker\Zed\Permission\Business\PermissionFacadeInterface;
 use Spryker\Zed\ProductCategory\Business\ProductCategoryFacadeInterface;
+use Spryker\Zed\Quote\Business\QuoteFacadeInterface;
 use Spryker\Zed\QuoteApproval\Business\QuoteApprovalFacadeInterface;
 use Spryker\Zed\Store\Business\StoreFacadeInterface;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
@@ -78,6 +79,14 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RedirectUriMatcher
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RedirectUriMatcherInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RequestedScopeNarrower;
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\RequestedScopeNarrowerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffCreator;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffCreatorInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffQuoteReader;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffQuoteReaderInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffRedeemer;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffRedeemerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffTokenHasher;
+use SprykerFeature\Zed\AgenticCommerce\Business\CartHandoff\CartHandoffTokenHasherInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Attribution\OrderAttributionReader;
 use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Attribution\OrderAttributionReaderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Attribution\OrderAttributionWriter;
@@ -111,6 +120,12 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Constraint\OrderBudgetC
 use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Constraint\OrderGrandTotalLimitConstraint;
 use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Limit\CompanyUserOrderGrandTotalLimitReader;
 use SprykerFeature\Zed\AgenticCommerce\Business\Checkout\Limit\OrderGrandTotalLimitReaderInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Company\CompanyAdminChecker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Company\CompanyAdminCheckerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Company\CompanyAdminConsentRevoker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Company\CompanyAdminConsentRevokerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Company\CompanyConsentReader;
+use SprykerFeature\Zed\AgenticCommerce\Business\Company\CompanyConsentReaderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentAuthorizationCodeIssuer;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentAuthorizationCodeIssuerInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentCacheInvalidator;
@@ -139,8 +154,24 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Consent\PrincipalResolver;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\PrincipalResolverInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ScopeNarrower;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ScopeNarrowerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\ConsentEventClientDataClearer;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\ConsentEventPruner;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\ConsentExpirer;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\HousekeepingBatchWalker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\HousekeepingBatchWalkerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\HousekeepingCleanerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\HousekeepingRunner;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\HousekeepingRunnerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\InactiveConsentPruner;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\RetainedConsentEventFilter;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\RetainedConsentEventFilterInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\UnusedClientDeleter;
 use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidator;
 use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidatorInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerMapper;
+use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerMapperInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerReader;
+use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerReaderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContext;
 use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContextInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Scope\SupportedScopeReader;
@@ -349,9 +380,95 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         );
     }
 
+    public function createHousekeepingRunner(): HousekeepingRunnerInterface
+    {
+        return new HousekeepingRunner(
+            $this->createConsentExpirer(),
+            $this->createUnusedClientDeleter(),
+            $this->createConsentEventPruner(),
+            $this->createInactiveConsentPruner(),
+            $this->createRetainedConsentEventFilter(),
+            $this->createConsentEventClientDataClearer(),
+            $this->getLogger(),
+        );
+    }
+
+    public function createConsentEventClientDataClearer(): HousekeepingCleanerInterface
+    {
+        return new ConsentEventClientDataClearer($this->getRepository(), $this->getEntityManager(), $this->getConfig(), $this->createHousekeepingBatchWalker());
+    }
+
+    public function createConsentExpirer(): HousekeepingCleanerInterface
+    {
+        return new ConsentExpirer(
+            $this->getRepository(),
+            $this->getEntityManager(),
+            $this->createConsentEventWriter(),
+            $this->getAgenticCommerceConsentPostRevokePlugins(),
+            $this->createConsentCacheInvalidator(),
+            $this->createHousekeepingBatchWalker(),
+        );
+    }
+
+    public function createUnusedClientDeleter(): HousekeepingCleanerInterface
+    {
+        return new UnusedClientDeleter($this->getRepository(), $this->getEntityManager(), $this->getConfig(), $this->getLogger(), $this->createHousekeepingBatchWalker());
+    }
+
+    public function createConsentEventPruner(): HousekeepingCleanerInterface
+    {
+        return new ConsentEventPruner($this->getRepository(), $this->getEntityManager(), $this->createRetainedConsentEventFilter(), $this->getConfig(), $this->createHousekeepingBatchWalker());
+    }
+
+    public function createInactiveConsentPruner(): HousekeepingCleanerInterface
+    {
+        return new InactiveConsentPruner($this->getRepository(), $this->getEntityManager(), $this->createRetainedConsentEventFilter(), $this->getConfig(), $this->createHousekeepingBatchWalker());
+    }
+
+    public function createHousekeepingBatchWalker(): HousekeepingBatchWalkerInterface
+    {
+        return new HousekeepingBatchWalker($this->getConfig());
+    }
+
+    public function createRetainedConsentEventFilter(): RetainedConsentEventFilterInterface
+    {
+        return new RetainedConsentEventFilter($this->getAgenticCommerceConsentEventRetentionPlugins());
+    }
+
     public function createConsentCacheInvalidator(): ConsentCacheInvalidatorInterface
     {
         return new ConsentCacheInvalidator($this->getAgenticCommerceClient(), $this->getStoreFacade(), $this->getLogger());
+    }
+
+    public function createCartHandoffCreator(): CartHandoffCreatorInterface
+    {
+        return new CartHandoffCreator(
+            $this->getRepository(),
+            $this->getEntityManager(),
+            $this->createCartHandoffQuoteReader(),
+            $this->createCartHandoffTokenHasher(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createCartHandoffRedeemer(): CartHandoffRedeemerInterface
+    {
+        return new CartHandoffRedeemer(
+            $this->getRepository(),
+            $this->getEntityManager(),
+            $this->createCartHandoffQuoteReader(),
+            $this->createCartHandoffTokenHasher(),
+        );
+    }
+
+    public function createCartHandoffQuoteReader(): CartHandoffQuoteReaderInterface
+    {
+        return new CartHandoffQuoteReader($this->getQuoteFacade());
+    }
+
+    public function createCartHandoffTokenHasher(): CartHandoffTokenHasherInterface
+    {
+        return new CartHandoffTokenHasher();
     }
 
     public function createConsentReader(): ConsentReaderInterface
@@ -753,6 +870,21 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         return new StorefrontKeySeparationValidator($this->getConfig());
     }
 
+    public function createPrincipalCustomerReader(): PrincipalCustomerReaderInterface
+    {
+        return new PrincipalCustomerReader(
+            $this->createPrincipalResolver(),
+            $this->getCustomerFacade(),
+            $this->getCompanyUserFacade(),
+            $this->createPrincipalCustomerMapper(),
+        );
+    }
+
+    public function createPrincipalCustomerMapper(): PrincipalCustomerMapperInterface
+    {
+        return new PrincipalCustomerMapper();
+    }
+
     public function createCompanyRolePermissionScopeFilter(): CompanyRolePermissionScopeFilterInterface
     {
         return new CompanyRolePermissionScopeFilter(
@@ -760,6 +892,31 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
             $this->getCompanyRoleFacade(),
             $this->getConfig(),
         );
+    }
+
+    public function createCompanyConsentReader(): CompanyConsentReaderInterface
+    {
+        return new CompanyConsentReader(
+            $this->getCompanyUserFacade(),
+            $this->createCompanyAdminChecker(),
+            $this->createConsentReader(),
+            $this->getRepository(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createCompanyAdminConsentRevoker(): CompanyAdminConsentRevokerInterface
+    {
+        return new CompanyAdminConsentRevoker(
+            $this->getRepository(),
+            $this->createCompanyAdminChecker(),
+            $this->createConsentRevoker(),
+        );
+    }
+
+    public function createCompanyAdminChecker(): CompanyAdminCheckerInterface
+    {
+        return new CompanyAdminChecker($this->getCompanyUserFacade(), $this->getPermissionFacade());
     }
 
     public function createRequestConsentContext(): RequestConsentContextInterface
@@ -800,6 +957,11 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     public function getCompanyRoleFacade(): CompanyRoleFacadeInterface
     {
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_COMPANY_ROLE);
+    }
+
+    public function getQuoteFacade(): QuoteFacadeInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_QUOTE);
     }
 
     public function getQuoteApprovalFacade(): QuoteApprovalFacadeInterface
@@ -877,6 +1039,14 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     public function getAgenticCommerceConsentPostRevokePlugins(): array
     {
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_CONSENT_POST_REVOKE);
+    }
+
+    /**
+     * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceConsentEventRetentionPluginInterface>
+     */
+    public function getAgenticCommerceConsentEventRetentionPlugins(): array
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_CONSENT_EVENT_RETENTION);
     }
 
     /**

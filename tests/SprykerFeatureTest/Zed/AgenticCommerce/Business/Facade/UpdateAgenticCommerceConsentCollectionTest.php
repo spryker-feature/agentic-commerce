@@ -36,8 +36,6 @@ class UpdateAgenticCommerceConsentCollectionTest extends Unit
 {
     protected const string ERROR_CONSENT_NOT_FOUND = 'agentic_commerce.consent.validation.not_found';
 
-    protected const string ERROR_CONSENT_NOT_ACTIVE = 'agentic_commerce.consent.validation.not_active';
-
     protected const string ERROR_STATUS_TRANSITION_UNSUPPORTED = 'agentic_commerce.consent.validation.status_transition_unsupported';
 
     protected const string UNKNOWN_CONSENT_UUID = '00000000-0000-0000-0000-000000000000';
@@ -194,7 +192,7 @@ class UpdateAgenticCommerceConsentCollectionTest extends Unit
         );
 
         // Assert
-        $this->assertSame(static::ERROR_CONSENT_NOT_ACTIVE, $responseTransfer->getErrors()->offsetGet(0)->getMessage());
+        $this->assertSame(AgenticCommerceConfig::ERROR_CONSENT_NOT_ACTIVE, $responseTransfer->getErrors()->offsetGet(0)->getMessage());
         $this->assertSame([], $this->tester->getConsentEvents($consentTransfer->getUuidOrFail()));
     }
 
@@ -212,7 +210,7 @@ class UpdateAgenticCommerceConsentCollectionTest extends Unit
         );
 
         // Assert
-        $this->assertSame(static::ERROR_CONSENT_NOT_ACTIVE, $responseTransfer->getErrors()->offsetGet(0)->getMessage());
+        $this->assertSame(AgenticCommerceConfig::ERROR_CONSENT_NOT_ACTIVE, $responseTransfer->getErrors()->offsetGet(0)->getMessage());
     }
 
     public function testGivenAStatusOtherThanRevokedWhenUpdatingThenAStatusTransitionUnsupportedErrorIsReturnedAndTheConsentStaysActive(): void
@@ -314,7 +312,7 @@ class UpdateAgenticCommerceConsentCollectionTest extends Unit
         // Assert
         $this->assertCount(2, $responseTransfer->getAgenticCommerceConsents());
         $this->assertCount(1, $responseTransfer->getErrors());
-        $this->assertSame(static::ERROR_CONSENT_NOT_ACTIVE, $responseTransfer->getErrors()->offsetGet(0)->getMessage());
+        $this->assertSame(AgenticCommerceConfig::ERROR_CONSENT_NOT_ACTIVE, $responseTransfer->getErrors()->offsetGet(0)->getMessage());
         $this->assertSame(static::SECOND_ITEM_INDEX, $responseTransfer->getErrors()->offsetGet(0)->getEntityIdentifier());
         $this->assertCount(1, $this->tester->getConsentEvents($consentTransfer->getUuidOrFail()));
     }

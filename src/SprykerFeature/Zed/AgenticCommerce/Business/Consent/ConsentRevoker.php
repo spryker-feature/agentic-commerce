@@ -19,8 +19,8 @@ use Generated\Shared\Transfer\AgenticCommerceConsentTransfer;
 use Generated\Shared\Transfer\AgenticCommerceRequestClientDataTransfer;
 use Generated\Shared\Transfer\ErrorTransfer;
 use Spryker\Zed\Kernel\Persistence\EntityManager\TransactionTrait;
-use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig;
-use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig as ZedAgenticCommerceConfig;
+use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
+use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Persistence\AgenticCommerceEntityManagerInterface;
 use SprykerFeature\Zed\AgenticCommerce\Persistence\AgenticCommerceRepositoryInterface;
 
@@ -34,8 +34,6 @@ class ConsentRevoker implements ConsentRevokerInterface
 
     protected const string ERROR_CONSENT_NOT_FOUND = 'agentic_commerce.consent.validation.not_found';
 
-    protected const string ERROR_CONSENT_NOT_ACTIVE = 'agentic_commerce.consent.validation.not_active';
-
     protected const string ERROR_STATUS_TRANSITION_UNSUPPORTED = 'agentic_commerce.consent.validation.status_transition_unsupported';
 
     protected const int REQUIRED_SELECTOR_COUNT = 1;
@@ -46,22 +44,22 @@ class ConsentRevoker implements ConsentRevokerInterface
      * @var list<string>
      */
     protected const array SUPPORTED_REVOKED_BY_VALUES = [
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_CUSTOMER,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_CLIENT,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_COMPANY_ADMIN,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_BACK_OFFICE,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_REUSE_DETECTED,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_CODE_REPLAY,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_PRINCIPAL_INACTIVE,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_CLIENT_BLOCKED,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_CUSTOMER,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_CLIENT,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_COMPANY_ADMIN,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_BACK_OFFICE,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_REUSE_DETECTED,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_CODE_REPLAY,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_PRINCIPAL_INACTIVE,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_CLIENT_BLOCKED,
     ];
 
     /**
      * @var array<string, string>
      */
     protected const array EVENTS_BY_REVOKED_BY = [
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_REUSE_DETECTED => AgenticCommerceConfig::CONSENT_EVENT_REUSE_DETECTED,
-        AgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_CODE_REPLAY => AgenticCommerceConfig::CONSENT_EVENT_CODE_REPLAYED,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_REUSE_DETECTED => SharedAgenticCommerceConfig::CONSENT_EVENT_REUSE_DETECTED,
+        SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_SYSTEM_CODE_REPLAY => SharedAgenticCommerceConfig::CONSENT_EVENT_CODE_REPLAYED,
     ];
 
     /**
@@ -72,7 +70,7 @@ class ConsentRevoker implements ConsentRevokerInterface
         protected AgenticCommerceEntityManagerInterface $agenticCommerceEntityManager,
         protected ConsentEventWriterInterface $consentEventWriter,
         protected array $agenticCommerceConsentPostRevokePlugins,
-        protected ZedAgenticCommerceConfig $agenticCommerceConfig,
+        protected AgenticCommerceConfig $agenticCommerceConfig,
         protected ConsentCacheInvalidatorInterface $consentCacheInvalidator
     ) {
     }
@@ -107,7 +105,7 @@ class ConsentRevoker implements ConsentRevokerInterface
 
         $revokedAgenticCommerceConsentTransfers = $this->revokeInTransaction(
             array_values($revocableAgenticCommerceConsentTransfers),
-            AgenticCommerceConfig::CONSENT_REVOKED_BY_CUSTOMER,
+            SharedAgenticCommerceConfig::CONSENT_REVOKED_BY_CUSTOMER,
             requestClientDataTransfer: $agenticCommerceConsentCollectionRequestTransfer->getRequestClientData(),
         );
 
@@ -200,7 +198,7 @@ class ConsentRevoker implements ConsentRevokerInterface
 
             $this->consentEventWriter->write(
                 $idAgenticCommerceConsent,
-                static::EVENTS_BY_REVOKED_BY[$revokedBy] ?? AgenticCommerceConfig::CONSENT_EVENT_REVOKED,
+                static::EVENTS_BY_REVOKED_BY[$revokedBy] ?? SharedAgenticCommerceConfig::CONSENT_EVENT_REVOKED,
                 $revokedBy,
                 array_values($agenticCommerceConsentTransfer->getGrantedScopes()),
                 actorReference: $actorReference,
@@ -306,7 +304,7 @@ class ConsentRevoker implements ConsentRevokerInterface
             (new AgenticCommerceConsentCriteriaTransfer())->setAgenticCommerceConsentConditions(
                 (new AgenticCommerceConsentConditionsTransfer())
                     ->setUuids($consentUuids)
-                    ->addStatus(AgenticCommerceConfig::CONSENT_STATUS_ACTIVE),
+                    ->addStatus(SharedAgenticCommerceConfig::CONSENT_STATUS_ACTIVE),
             ),
         );
 
@@ -328,7 +326,7 @@ class ConsentRevoker implements ConsentRevokerInterface
         AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer,
         ?AgenticCommerceConsentTransfer $storedAgenticCommerceConsentTransfer
     ): ?string {
-        if ($agenticCommerceConsentTransfer->getStatus() !== AgenticCommerceConfig::CONSENT_STATUS_REVOKED) {
+        if ($agenticCommerceConsentTransfer->getStatus() !== SharedAgenticCommerceConfig::CONSENT_STATUS_REVOKED) {
             return static::ERROR_STATUS_TRANSITION_UNSUPPORTED;
         }
 
@@ -341,8 +339,8 @@ class ConsentRevoker implements ConsentRevokerInterface
             return static::ERROR_CONSENT_NOT_FOUND;
         }
 
-        if ($storedAgenticCommerceConsentTransfer->getStatus() !== AgenticCommerceConfig::CONSENT_STATUS_ACTIVE) {
-            return static::ERROR_CONSENT_NOT_ACTIVE;
+        if ($storedAgenticCommerceConsentTransfer->getStatus() !== SharedAgenticCommerceConfig::CONSENT_STATUS_ACTIVE) {
+            return SharedAgenticCommerceConfig::ERROR_CONSENT_NOT_ACTIVE;
         }
 
         return null;
@@ -376,7 +374,7 @@ class ConsentRevoker implements ConsentRevokerInterface
             // A consent revoked concurrently, or listed twice in the request, is revoked once; every other item reports it as no longer active.
             if (!isset($revokedAgenticCommerceConsentTransfersByUuid[$consentUuid])) {
                 $agenticCommerceConsentCollectionResponseTransfer
-                    ->addError($this->createError(static::ERROR_CONSENT_NOT_ACTIVE, (string)$index))
+                    ->addError($this->createError(SharedAgenticCommerceConfig::ERROR_CONSENT_NOT_ACTIVE, (string)$index))
                     ->addAgenticCommerceConsent($agenticCommerceConsentTransfer);
 
                 continue;

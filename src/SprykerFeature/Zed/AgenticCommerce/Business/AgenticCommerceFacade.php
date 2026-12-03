@@ -13,6 +13,10 @@ use Generated\Shared\Transfer\AgenticCommerceAuthorizationDetailsTypeCollectionT
 use Generated\Shared\Transfer\AgenticCommerceAuthorizationDetailsTypeCriteriaTransfer;
 use Generated\Shared\Transfer\AgenticCommerceAuthorizationRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceAuthorizationResponseTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffRedeemRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffRedeemResponseTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientCollectionRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientCollectionResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientCollectionTransfer;
@@ -20,6 +24,8 @@ use Generated\Shared\Transfer\AgenticCommerceClientCriteriaTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientMetadataDocumentTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientRegistrationRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientRegistrationResponseTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCompanyAdminRevocationRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCompanyConsentCriteriaTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentCollectionRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentCollectionResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentCollectionTransfer;
@@ -33,6 +39,8 @@ use Generated\Shared\Transfer\AgenticCommerceConstraintFieldRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommercePrincipalCollectionTransfer;
+use Generated\Shared\Transfer\AgenticCommercePrincipalCustomerRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommercePrincipalCustomerResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceScopeCollectionTransfer;
@@ -132,6 +140,32 @@ class AgenticCommerceFacade extends AbstractFacade implements AgenticCommerceFac
      *
      * @api
      */
+    public function getAgenticCommerceConsentsByCompany(
+        AgenticCommerceCompanyConsentCriteriaTransfer $agenticCommerceCompanyConsentCriteriaTransfer
+    ): AgenticCommerceConsentCollectionTransfer {
+        return $this->getFactory()
+            ->createCompanyConsentReader()
+            ->getAgenticCommerceConsentsByCompany($agenticCommerceCompanyConsentCriteriaTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function revokeAgenticCommerceConsentByCompanyAdmin(
+        AgenticCommerceCompanyAdminRevocationRequestTransfer $agenticCommerceCompanyAdminRevocationRequestTransfer
+    ): AgenticCommerceConsentCollectionResponseTransfer {
+        return $this->getFactory()
+            ->createCompanyAdminConsentRevoker()
+            ->revokeAgenticCommerceConsentByCompanyAdmin($agenticCommerceCompanyAdminRevocationRequestTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
     public function validateAgenticCommerceAuthorizationRequest(
         AgenticCommerceAuthorizationRequestTransfer $agenticCommerceAuthorizationRequestTransfer
     ): AgenticCommerceAuthorizationResponseTransfer {
@@ -150,6 +184,19 @@ class AgenticCommerceFacade extends AbstractFacade implements AgenticCommerceFac
         return $this->getFactory()
             ->createPrincipalResolver()
             ->getCandidates($customerTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function getAgenticCommercePrincipalCustomer(
+        AgenticCommercePrincipalCustomerRequestTransfer $agenticCommercePrincipalCustomerRequestTransfer
+    ): AgenticCommercePrincipalCustomerResponseTransfer {
+        return $this->getFactory()
+            ->createPrincipalCustomerReader()
+            ->getPrincipalCustomer($agenticCommercePrincipalCustomerRequestTransfer);
     }
 
     /**
@@ -384,5 +431,31 @@ class AgenticCommerceFacade extends AbstractFacade implements AgenticCommerceFac
     public function filterAgenticCommerceOrderReferencedConsentEventIds(array $consentEventIds): array
     {
         return $this->getRepository()->getReferencedConsentEventIds($consentEventIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function createAgenticCommerceCartHandoff(
+        AgenticCommerceCartHandoffRequestTransfer $agenticCommerceCartHandoffRequestTransfer
+    ): AgenticCommerceCartHandoffResponseTransfer {
+        return $this->getFactory()
+            ->createCartHandoffCreator()
+            ->createAgenticCommerceCartHandoff($agenticCommerceCartHandoffRequestTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function redeemAgenticCommerceCartHandoff(
+        AgenticCommerceCartHandoffRedeemRequestTransfer $agenticCommerceCartHandoffRedeemRequestTransfer
+    ): AgenticCommerceCartHandoffRedeemResponseTransfer {
+        return $this->getFactory()
+            ->createCartHandoffRedeemer()
+            ->redeemAgenticCommerceCartHandoff($agenticCommerceCartHandoffRedeemRequestTransfer);
     }
 }

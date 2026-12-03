@@ -13,6 +13,10 @@ use Generated\Shared\Transfer\AgenticCommerceAuthorizationDetailsTypeCollectionT
 use Generated\Shared\Transfer\AgenticCommerceAuthorizationDetailsTypeCriteriaTransfer;
 use Generated\Shared\Transfer\AgenticCommerceAuthorizationRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceAuthorizationResponseTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffRedeemRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffRedeemResponseTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCartHandoffResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientCollectionRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientCollectionResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientCollectionTransfer;
@@ -20,6 +24,8 @@ use Generated\Shared\Transfer\AgenticCommerceClientCriteriaTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientMetadataDocumentTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientRegistrationRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientRegistrationResponseTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCompanyAdminRevocationRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceCompanyConsentCriteriaTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentCollectionRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentCollectionResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentCollectionTransfer;
@@ -33,6 +39,8 @@ use Generated\Shared\Transfer\AgenticCommerceConstraintFieldRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommercePrincipalCollectionTransfer;
+use Generated\Shared\Transfer\AgenticCommercePrincipalCustomerRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommercePrincipalCustomerResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceScopeCollectionTransfer;
@@ -149,6 +157,36 @@ interface AgenticCommerceFacadeInterface
 
     /**
      * Specification:
+     * - Requires `agenticCommerceCompanyConsentConditions` with `idCompany` and `companyUserUuid`, the company user of the acting company admin.
+     * - Returns an empty collection when `companyUserUuid` is not an active company user of the active, approved company `idCompany`, or when that company user does not hold the permission `ManageCompanyAgenticCommercePermissionPlugin`.
+     * - Otherwise returns the active consents, not past `expiresAt`, whose principal is an active company user of the company.
+     * - Reads the company users in batches of `AgenticCommerceConfig::getCompanyConsentReadBatchSize()`.
+     * - Expands each consent with its constraints, with `customer` holding only the first name, last name and email of the company user's customer, and with `clientNameAtConsent`: the client name of the newest `granted` or `re_consented` event, or the client's current name when there is none.
+     *
+     * @api
+     */
+    public function getAgenticCommerceConsentsByCompany(
+        AgenticCommerceCompanyConsentCriteriaTransfer $agenticCommerceCompanyConsentCriteriaTransfer
+    ): AgenticCommerceConsentCollectionTransfer;
+
+    /**
+     * Specification:
+     * - Requires `consentUuid`, `idCompany` and `companyUserUuid`, the company user of the acting company admin.
+     * - Checks the acting company admin first: returns error `agentic_commerce.company.validation.consent_not_in_company` and changes nothing when `companyUserUuid` is not an active company user of the active, approved company `idCompany`. The error is the same as for a consent of another company, so the response does not tell which check failed.
+     * - Returns error `agentic_commerce.company.validation.manage_permission_missing` and changes nothing when that company user does not hold the permission `ManageCompanyAgenticCommercePermissionPlugin`.
+     * - Then checks the consent: returns error `agentic_commerce.company.validation.consent_not_in_company` and changes nothing when the consent does not exist, its principal is not a company user, or that company user is not an active company user of the company `idCompany`.
+     * - Otherwise revokes the consent as `revokeAgenticCommerceConsentsBySystem()` does, with `revokedBy` `company_admin`, the actor reference `companyUserUuid` and the optional `requestClientData`.
+     * - Returns error `agentic_commerce.consent.validation.not_active` when the consent was no longer active.
+     * - Returns the revoked consent otherwise.
+     *
+     * @api
+     */
+    public function revokeAgenticCommerceConsentByCompanyAdmin(
+        AgenticCommerceCompanyAdminRevocationRequestTransfer $agenticCommerceCompanyAdminRevocationRequestTransfer
+    ): AgenticCommerceConsentCollectionResponseTransfer;
+
+    /**
+     * Specification:
      * - Validates an OAuth 2.0 authorization request (RFC 6749, The OAuth 2.0 Authorization Framework, section 4.1.1) before anything is shown to the customer.
      * - Returns `isValid=false`, `isRedirectable=false` and error `invalid_client` when the client is unknown or its status is not `active`.
      * - Returns `isValid=false`, `isRedirectable=false`, error `invalid_client` and failure reason `client_id_metadata_document_redirect_host_blocked` when a fetched Client ID Metadata Document (CIMD) has a redirect URI on a host that another client carries as its family block (`redirect_host:<host>`); loopback redirect URIs are left out.
@@ -183,6 +221,19 @@ interface AgenticCommerceFacadeInterface
      * @api
      */
     public function getAgenticCommercePrincipalCandidates(CustomerTransfer $customerTransfer): AgenticCommercePrincipalCollectionTransfer;
+
+    /**
+     * Specification:
+     * - Returns `isActive=false` and no customer when the principal is not active (see `AgenticCommercePrincipalResolverPluginInterface::isPrincipalActive()`) or the customer does not exist.
+     * - Returns the customer by `customerReference` with its identifying fields only: `idCustomer`, `customerReference`, `email`, `firstName`, `lastName`.
+     * - For principal type `company_user`, sets `CustomerTransfer.companyUserTransfer` to the active company user `principalReference` names, hydrated with its company and business unit (`uuid`, `idCompanyUser`, `fkCompany`, `fkCompanyBusinessUnit`), without its `customer`.
+     * - Sets no company user for any other principal type.
+     *
+     * @api
+     */
+    public function getAgenticCommercePrincipalCustomer(
+        AgenticCommercePrincipalCustomerRequestTransfer $agenticCommercePrincipalCustomerRequestTransfer
+    ): AgenticCommercePrincipalCustomerResponseTransfer;
 
     /**
      * Specification:
@@ -451,4 +502,33 @@ interface AgenticCommerceFacadeInterface
      * @return list<int>
      */
     public function filterAgenticCommerceOrderReferencedConsentEventIds(array $consentEventIds): array;
+
+    /**
+     * Specification:
+     * - Issues a single-use token that opens a cart in the storefront for the principal of a consent.
+     * - Returns an error without a token when the consent does not exist, is not active or does not grant `cart:write`.
+     * - Returns an error without a token when the cart does not exist, belongs to another customer than the consent's or is in another store than the consent's.
+     * - Generates 32 random bytes as the token, encoded base64url without padding, and stores only its SHA-256 hash with the consent, the cart uuid, the principal, the store and the expiry.
+     * - Expires the token `AgenticCommerceConfig::getCartHandoffLifetimeInSeconds()` seconds after issuing it.
+     * - Returns the plain token and its expiry in ISO 8601 format. The token leaves Zed only in this response.
+     *
+     * @api
+     */
+    public function createAgenticCommerceCartHandoff(
+        AgenticCommerceCartHandoffRequestTransfer $agenticCommerceCartHandoffRequestTransfer
+    ): AgenticCommerceCartHandoffResponseTransfer;
+
+    /**
+     * Specification:
+     * - Redeems a cart hand-off token for the customer who presents it.
+     * - In one transaction: finds the token by its hash, requires it to be unused and not expired, requires its consent to be active and to grant `cart:write` (`AgenticCommerceConfig::SCOPE_CART_WRITE`), requires the presenting customer, and for a company user principal the presenting company user, to be the principal of the token, and requires the presented store to be the token's store.
+     * - Loads the cart and requires it still to belong to that customer and store.
+     * - Sets `usedAt` only when no other redemption did, so a token is redeemed at most once.
+     * - Returns the cart with `isValid` set to true, or `isValid` false without any detail when any condition fails.
+     *
+     * @api
+     */
+    public function redeemAgenticCommerceCartHandoff(
+        AgenticCommerceCartHandoffRedeemRequestTransfer $agenticCommerceCartHandoffRedeemRequestTransfer
+    ): AgenticCommerceCartHandoffRedeemResponseTransfer;
 }

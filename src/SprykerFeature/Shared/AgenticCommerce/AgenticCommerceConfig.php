@@ -153,6 +153,10 @@ class AgenticCommerceConfig extends AbstractSharedConfig
 
     public const string ERROR_CONSENT_CONSTRAINT_REQUIRED = 'agentic_commerce.consent.validation.constraint_required';
 
+    public const string ERROR_CONSENT_NOT_IN_COMPANY = 'agentic_commerce.company.validation.consent_not_in_company';
+
+    public const string ERROR_CONSENT_NOT_ACTIVE = 'agentic_commerce.consent.validation.not_active';
+
     /**
      * The customer removed a constraint the client requested through `authorization_details`.
      */

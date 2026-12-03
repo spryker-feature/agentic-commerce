@@ -64,10 +64,12 @@ suites:
                 - \SprykerTest\Zed\Permission\Helper\PermissionHelper
                 - \SprykerTest\Shared\CompanyUser\Helper\CompanyUserHelper
                 - \SprykerFeatureTest\Shared\AgenticCommerce\Helper\AgenticCommerceHelper
+                - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommercePrincipalHelper
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceRequestConsentHelper
                 - \SprykerTest\Zed\Oms\Helper\OmsHelper
                 - \SprykerTest\Shared\Sales\Helper\SalesDataHelper
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceConsentCacheHelper
+                - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceRevocationTriggerHelper
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceHousekeepingHelper
                 - \SprykerTest\Shared\Quote\Helper\PersistentQuoteHelper
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceCartHandoffHelper

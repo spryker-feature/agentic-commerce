@@ -37,6 +37,7 @@ use Orm\Zed\AgenticCommerce\Persistence\SpyAgenticCommerceConsentEventQuery;
 use Orm\Zed\AgenticCommerce\Persistence\SpyAgenticCommerceConsentQuery;
 use Orm\Zed\AgenticCommerce\Persistence\SpyAgenticCommerceSalesOrder;
 use Orm\Zed\AgenticCommerce\Persistence\SpyAgenticCommerceSalesOrderQuery;
+use Orm\Zed\Company\Persistence\Map\SpyCompanyTableMap;
 use Orm\Zed\CompanyUser\Persistence\SpyCompanyUserQuery;
 use Orm\Zed\Oms\Persistence\SpyOmsOrderItemStateHistoryQuery;
 use Orm\Zed\Sales\Persistence\Map\SpySalesOrderItemTableMap;
@@ -90,8 +91,6 @@ class AgenticCommerceCheckoutHelper extends Module
     protected const string DATE_TIME_FORMAT = 'Y-m-d H:i:s';
 
     protected const string SCOPE_CATALOG_READ = 'catalog:read';
-
-    protected const string COMPANY_STATUS_APPROVED = 'approved';
 
     protected const string STATE_MACHINE_PROCESS_NAME = 'Test01';
 
@@ -477,7 +476,7 @@ class AgenticCommerceCheckoutHelper extends Module
 
     protected function haveCompanyUserForCustomer(CustomerTransfer $customerTransfer): CompanyUserTransfer
     {
-        $companyTransfer = $this->getCompanyHelper()->haveActiveCompany([CompanyTransfer::STATUS => static::COMPANY_STATUS_APPROVED]);
+        $companyTransfer = $this->getCompanyHelper()->haveActiveCompany([CompanyTransfer::STATUS => SpyCompanyTableMap::COL_STATUS_APPROVED]);
         $companyBusinessUnitTransfer = $this->getCompanyBusinessUnitHelper()->haveCompanyBusinessUnit([
             CompanyBusinessUnitTransfer::FK_COMPANY => $companyTransfer->getIdCompanyOrFail(),
         ]);

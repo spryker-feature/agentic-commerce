@@ -279,6 +279,16 @@
         <property name="usedAt" type="string"/>
     </transfer>
 
+    <transfer name="AgenticCommerceCartHandoffQuoteCriteria" strict="true">
+        <property name="agenticCommerceCartHandoffQuoteConditions" type="AgenticCommerceCartHandoffQuoteConditions"/>
+    </transfer>
+
+    <transfer name="AgenticCommerceCartHandoffQuoteConditions" strict="true">
+        <property name="quoteUuid" type="string"/>
+        <property name="customerReference" type="string"/>
+        <property name="storeName" type="string"/>
+    </transfer>
+
     <transfer name="AgenticCommerceCartHandoffRequest" strict="true">
         <property name="consentUuid" type="string"/>
         <property name="quoteUuid" type="string"/>
@@ -529,6 +539,10 @@
     <transfer name="OauthError">
         <property name="errorType" type="string"/>
         <property name="message" type="string"/>
+    </transfer>
+
+    <transfer name="ErrorCollection" strict="true">
+        <property name="errors" type="Error[]" singular="error"/>
     </transfer>
 
     <transfer name="Error">
