@@ -28,13 +28,6 @@ class AuthorizationRequestValidator implements AuthorizationRequestValidatorInte
      */
     protected const string S256_CODE_CHALLENGE_PATTERN = '/^[A-Za-z0-9_-]{43}$/D';
 
-    /**
-     * RFC 6749 (The OAuth 2.0 Authorization Framework), section 3.3: scopes are delimited by a space.
-     *
-     * @var non-empty-string
-     */
-    protected const string SCOPE_DELIMITER = ' ';
-
     protected const string ERROR_DESCRIPTION_CLIENT_METADATA_DOCUMENT_UNUSABLE = 'The client metadata document could not be used.';
 
     protected const string ERROR_DESCRIPTION_CLIENT_UNKNOWN_OR_INACTIVE = 'The client is unknown or not active.';
@@ -199,7 +192,7 @@ class AuthorizationRequestValidator implements AuthorizationRequestValidatorInte
     protected function parseScope(string $scope): array
     {
         return array_values(array_filter(
-            explode(static::SCOPE_DELIMITER, $scope),
+            explode(SharedAgenticCommerceConfig::SCOPE_DELIMITER, $scope),
             static fn (string $requestedScope): bool => $requestedScope !== '',
         ));
     }

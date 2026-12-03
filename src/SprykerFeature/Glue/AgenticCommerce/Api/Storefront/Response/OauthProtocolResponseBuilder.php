@@ -55,8 +55,6 @@ class OauthProtocolResponseBuilder implements OauthProtocolResponseBuilderInterf
 
     protected const string RESPONSE_KEY_SOFTWARE_VERSION = 'software_version';
 
-    protected const string SCOPE_SEPARATOR = ' ';
-
     protected const string TOKEN_TYPE_BEARER = 'Bearer';
 
     protected const string ERROR_TEMPORARILY_UNAVAILABLE = 'temporarily_unavailable';
@@ -100,7 +98,7 @@ class OauthProtocolResponseBuilder implements OauthProtocolResponseBuilderInterf
             static::RESPONSE_KEY_GRANT_TYPES => $registrationResponseTransfer->getGrantTypes(),
             static::RESPONSE_KEY_RESPONSE_TYPES => [SharedAgenticCommerceConfig::RESPONSE_TYPE_CODE],
             static::RESPONSE_KEY_TOKEN_ENDPOINT_AUTH_METHOD => SharedAgenticCommerceConfig::TOKEN_ENDPOINT_AUTH_METHOD_NONE,
-            static::RESPONSE_KEY_SCOPE => implode(static::SCOPE_SEPARATOR, $registrationResponseTransfer->getAcceptedScopes()) ?: null,
+            static::RESPONSE_KEY_SCOPE => implode(SharedAgenticCommerceConfig::SCOPE_DELIMITER, $registrationResponseTransfer->getAcceptedScopes()) ?: null,
             static::RESPONSE_KEY_CLIENT_URI => $agenticCommerceClientTransfer->getClientUri(),
             static::RESPONSE_KEY_LOGO_URI => $agenticCommerceClientTransfer->getLogoUri(),
             static::RESPONSE_KEY_SOFTWARE_ID => $agenticCommerceClientTransfer->getSoftwareId(),

@@ -18,9 +18,9 @@ use Generated\Shared\Transfer\AgenticCommerceGrantableScopesRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommercePrincipalTransfer;
 use Generated\Shared\Transfer\CustomerTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
+use Psr\Log\LoggerInterface;
 use Spryker\Client\Currency\CurrencyClientInterface;
 use Spryker\Client\Store\StoreClientInterface;
-use Spryker\Shared\Log\LoggerTrait;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeature\Yves\AgenticCommerce\AgenticCommerceConfig;
@@ -28,8 +28,6 @@ use SprykerFeature\Yves\AgenticCommerce\Form\ConsentForm;
 
 class ConsentFormDataProvider implements ConsentFormDataProviderInterface
 {
-    use LoggerTrait;
-
     protected const string FORMAT_AMBIGUOUS_PRINCIPAL_LABEL = '%s (%s)';
 
     protected const string LOG_MESSAGE_UNSUPPORTED_INPUT_KIND = 'A delegated access constraint field has an input kind the consent form does not support; the field is left out.';
@@ -44,7 +42,8 @@ class ConsentFormDataProvider implements ConsentFormDataProviderInterface
         protected AgenticCommerceClientInterface $agenticCommerceClient,
         protected StoreClientInterface $storeClient,
         protected CurrencyClientInterface $currencyClient,
-        protected AgenticCommerceConfig $agenticCommerceConfig
+        protected AgenticCommerceConfig $agenticCommerceConfig,
+        protected LoggerInterface $logger
     ) {
     }
 
@@ -311,7 +310,7 @@ class ConsentFormDataProvider implements ConsentFormDataProviderInterface
 
         foreach ($agenticCommerceConstraintFieldCollectionTransfer->getFields() as $agenticCommerceConstraintFieldTransfer) {
             if (!in_array($agenticCommerceConstraintFieldTransfer->getInputKind(), SharedAgenticCommerceConfig::SUPPORTED_CONSTRAINT_INPUT_KINDS, true)) {
-                $this->getLogger()->warning(static::LOG_MESSAGE_UNSUPPORTED_INPUT_KIND, [
+                $this->logger->warning(static::LOG_MESSAGE_UNSUPPORTED_INPUT_KIND, [
                     static::LOG_CONTEXT_CONSTRAINT_TYPE => $agenticCommerceConstraintFieldTransfer->getType(),
                     static::LOG_CONTEXT_INPUT_KIND => $agenticCommerceConstraintFieldTransfer->getInputKind(),
                 ]);

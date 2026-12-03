@@ -16,16 +16,14 @@ use GuzzleHttp\RequestOptions;
 use GuzzleHttp\TransferStats;
 use JsonException;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Spryker\Shared\Log\LoggerTrait;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig;
 use stdClass;
 
 class ClientMetadataDocumentFetcher implements ClientMetadataDocumentFetcherInterface
 {
-    use LoggerTrait;
-
     protected const string METHOD_GET = 'GET';
 
     protected const string HEADER_ACCEPT = 'Accept';
@@ -69,6 +67,7 @@ class ClientMetadataDocumentFetcher implements ClientMetadataDocumentFetcherInte
         protected ClientInterface $guzzleClient,
         protected HostAddressGuardInterface $hostAddressGuard,
         protected AgenticCommerceConfig $agenticCommerceConfig,
+        protected LoggerInterface $logger,
     ) {
     }
 
@@ -90,7 +89,7 @@ class ClientMetadataDocumentFetcher implements ClientMetadataDocumentFetcherInte
         try {
             return $this->fetchDocument($documentUrl, $host, $allowedAddress, $documentTransfer);
         } catch (GuzzleException | JsonException $exception) {
-            $this->getLogger()->warning('Client metadata document could not be fetched.', ['host' => $host, 'exception' => $exception::class]);
+            $this->logger->warning('Client metadata document could not be fetched.', ['host' => $host, 'exception' => $exception::class]);
 
             return $documentTransfer->setFailureReason(SharedAgenticCommerceConfig::CLIENT_RESOLVE_FAILURE_FETCH_FAILED);
         }

@@ -41,8 +41,6 @@ class AgenticCommerceAuthenticationChallengeBuilder
 
     protected const string ESCAPED_CHARACTERS = '"\\';
 
-    protected const string SCOPE_SEPARATOR = ' ';
-
     public function __construct(
         protected AgenticCommerceConfig $agenticCommerceConfig,
         protected AgenticCommerceServiceInterface $agenticCommerceService
@@ -54,7 +52,7 @@ class AgenticCommerceAuthenticationChallengeBuilder
         $agenticCommerceProtectedResourceTransfer = $this->findProtectedResource($request);
         $scopes = $agenticCommerceProtectedResourceTransfer?->getScopes() ?? [];
 
-        return $this->buildChallenge($request, $error, $scopes === [] ? null : implode(static::SCOPE_SEPARATOR, $scopes));
+        return $this->buildChallenge($request, $error, $scopes === [] ? null : implode(SharedAgenticCommerceConfig::SCOPE_DELIMITER, $scopes));
     }
 
     public function buildInsufficientScopeHeader(Request $request, ?string $scope = null): string

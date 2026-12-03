@@ -13,12 +13,7 @@ use OpenSSLAsymmetricKey;
 use SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException;
 use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig;
 
-/**
- * A delegated access token the storefront could verify would be a storefront token, so the two key pairs must differ.
- * Both public keys are parsed and compared in one canonical encoding, so the same key in another PEM (Privacy-Enhanced Mail) form still matches.
- * A configured storefront public key that cannot be read or parsed fails closed.
- */
-class KeyPairDistinctnessValidator implements KeyPairDistinctnessValidatorInterface
+class StorefrontKeySeparationValidator implements StorefrontKeySeparationValidatorInterface
 {
     protected const string FILE_PATH_PREFIX = 'file://';
 
@@ -30,7 +25,16 @@ class KeyPairDistinctnessValidator implements KeyPairDistinctnessValidatorInterf
     {
     }
 
-    public function assertKeyPairsDiffer(): void
+    public function assertKeysDifferFromStorefront(): void
+    {
+        $this->assertKeyPairsDiffer();
+        $this->assertRefreshTokenEncryptionKeyDiffers();
+    }
+
+    /**
+     * @throws \SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException
+     */
+    protected function assertKeyPairsDiffer(): void
     {
         $privateKey = $this->agenticCommerceConfig->getPrivateKey();
         $storefrontPublicKey = $this->agenticCommerceConfig->getStorefrontPublicKey();
@@ -47,6 +51,18 @@ class KeyPairDistinctnessValidator implements KeyPairDistinctnessValidatorInterf
         if ($delegatedAccessPublicKey === $storefrontCanonicalPublicKey) {
             throw new AgenticCommerceConfigurationException(
                 'The delegated access key pair equals the storefront OAuth key pair; configure a key pair of its own.',
+            );
+        }
+    }
+
+    /**
+     * @throws \SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException
+     */
+    protected function assertRefreshTokenEncryptionKeyDiffers(): void
+    {
+        if (hash_equals($this->agenticCommerceConfig->getStorefrontEncryptionKey(), $this->agenticCommerceConfig->getRefreshTokenEncryptionKey())) {
+            throw new AgenticCommerceConfigurationException(
+                'The delegated access refresh token encryption key equals the storefront OAuth encryption key; configure a key of its own.',
             );
         }
     }
@@ -77,9 +93,6 @@ class KeyPairDistinctnessValidator implements KeyPairDistinctnessValidatorInterf
         return $storefrontPublicKeyContents;
     }
 
-    /**
-     * The public key re-encoded by OpenSSL, the same bytes whichever form the key was given in.
-     */
     protected function canonicalisePublicKey(OpenSSLAsymmetricKey|false $key): ?string
     {
         if ($key === false) {

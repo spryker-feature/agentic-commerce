@@ -21,6 +21,7 @@ use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\NullLogger;
 use ReflectionProperty;
 use Spryker\Zed\Kernel\Container;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
@@ -76,6 +77,7 @@ class ClientMetadataDocumentFetcherTest extends Unit
             new Client(['handler' => $handlerStack]),
             $hostAddressGuard ?? $this->createHostAddressGuardResolvingTo(static::PUBLIC_ADDRESS),
             new AgenticCommerceConfig(),
+            new NullLogger(),
         );
     }
 

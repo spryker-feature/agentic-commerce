@@ -33,6 +33,8 @@ use Generated\Shared\Transfer\AgenticCommerceConstraintFieldRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommercePrincipalCollectionTransfer;
+use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceScopeCollectionTransfer;
 use Generated\Shared\Transfer\AgenticCommerceScopeCriteriaTransfer;
 use Generated\Shared\Transfer\CustomerTransfer;
@@ -311,6 +313,18 @@ interface AgenticCommerceFacadeInterface
     public function validateAgenticCommerceConsentUsage(
         AgenticCommerceConsentUsageRequestTransfer $agenticCommerceConsentUsageRequestTransfer
     ): AgenticCommerceConsentUsageResponseTransfer;
+
+    /**
+     * Specification:
+     * - Revokes the consent that holds the presented refresh token, as RFC 7009 (OAuth 2.0 Token Revocation) describes.
+     * - Revokes the consent with `revokedBy` `client`, as `revokeAgenticCommerceConsentsBySystem()` does, only when the consent is active, belongs to `AgenticCommerceRefreshTokenRevocationRequestTransfer.clientIdentifier` and holds exactly this refresh token identifier.
+     * - Returns `isSuccessful=true` in every case, so the answer does not tell which tokens exist.
+     *
+     * @api
+     */
+    public function revokeAgenticCommerceRefreshToken(
+        AgenticCommerceRefreshTokenRevocationRequestTransfer $agenticCommerceRefreshTokenRevocationRequestTransfer
+    ): AgenticCommerceRefreshTokenRevocationResponseTransfer;
 
     /**
      * Specification:

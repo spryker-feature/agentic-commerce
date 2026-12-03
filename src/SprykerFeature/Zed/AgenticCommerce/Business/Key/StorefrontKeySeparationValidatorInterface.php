@@ -9,10 +9,10 @@ declare(strict_types = 1);
 
 namespace SprykerFeature\Zed\AgenticCommerce\Business\Key;
 
-interface KeyPairDistinctnessValidatorInterface
+interface StorefrontKeySeparationValidatorInterface
 {
     /**
      * @throws \SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException
      */
-    public function assertKeyPairsDiffer(): void;
+    public function assertKeysDifferFromStorefront(): void;
 }

@@ -12,6 +12,10 @@ namespace SprykerFeature\Zed\AgenticCommerce\Business;
 use GuzzleHttp\ClientInterface;
 use Lcobucci\Clock\Clock;
 use Lcobucci\Clock\SystemClock;
+use League\OAuth2\Server\CodeChallengeVerifiers\CodeChallengeVerifierInterface;
+use League\OAuth2\Server\CodeChallengeVerifiers\S256Verifier;
+use League\OAuth2\Server\CryptKey;
+use League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
 use Spryker\Shared\Log\LoggerTrait;
 use Spryker\Zed\Category\Business\CategoryFacadeInterface;
 use Spryker\Zed\CompanyRole\Business\CompanyRoleFacadeInterface;
@@ -20,6 +24,7 @@ use Spryker\Zed\Customer\Business\CustomerFacadeInterface;
 use Spryker\Zed\Kernel\Business\AbstractBusinessFactory;
 use Spryker\Zed\Merchant\Business\MerchantFacadeInterface;
 use Spryker\Zed\Money\Business\MoneyFacadeInterface;
+use Spryker\Zed\Oauth\Business\Model\League\Grant\GrantTypeInterface;
 use Spryker\Zed\Oauth\Business\OauthFacadeInterface;
 use Spryker\Zed\OauthCodeFlow\Business\OauthCodeFlowFacadeInterface;
 use Spryker\Zed\Permission\Business\PermissionFacadeInterface;
@@ -134,16 +139,35 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Consent\PrincipalResolver;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\PrincipalResolverInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ScopeNarrower;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ScopeNarrowerInterface;
-use SprykerFeature\Zed\AgenticCommerce\Business\Key\KeyPairDistinctnessValidator;
-use SprykerFeature\Zed\AgenticCommerce\Business\Key\KeyPairDistinctnessValidatorInterface;
-use SprykerFeature\Zed\AgenticCommerce\Business\Key\RefreshTokenEncryptionKeyDistinctnessValidator;
-use SprykerFeature\Zed\AgenticCommerce\Business\Key\RefreshTokenEncryptionKeyDistinctnessValidatorInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidator;
+use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidatorInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContext;
 use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContextInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Scope\SupportedScopeReader;
 use SprykerFeature\Zed\AgenticCommerce\Business\Scope\SupportedScopeReaderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\ScopeFilter\CompanyRolePermission\CompanyRolePermissionScopeFilter;
 use SprykerFeature\Zed\AgenticCommerce\Business\ScopeFilter\CompanyRolePermission\CompanyRolePermissionScopeFilterInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\AgenticCommerceAuthorizationCodeGrantType;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\AgenticCommerceBearerTokenResponse;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\AgenticCommerceRefreshTokenGrantType;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\AgenticCommerceTokenIssuer;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\AgenticCommerceTokenIssuerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenIdentifierGenerator;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenIdentifierGeneratorInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenIdentifierParser;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenIdentifierParserInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenPayloadDecoder;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenPayloadDecoderInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenRevoker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenRevokerInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenScopeResolver;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenScopeResolverInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenWriter;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenWriterInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\TokenConsentReader;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\TokenConsentReaderInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\TokenConsentRevoker;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\TokenConsentRevokerInterface;
 
 /**
  * @method \SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig getConfig()
@@ -196,6 +220,7 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
             $this->getGuzzleClient(),
             $this->createHostAddressGuard(),
             $this->getConfig(),
+            $this->getLogger(),
         );
     }
 
@@ -215,6 +240,7 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
             $this->createBlockedClientMatcher(),
             $this->createClientMetadataDocumentFailureCache(),
             $this->createClientMetadataDocumentRefusalChecker(),
+            $this->getLogger(),
         );
     }
 
@@ -257,6 +283,7 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
             $this->getOauthFacade(),
             $this->createClientScopeCeilingResolver(),
             $this->createSelfRegisteredClientWriter(),
+            $this->getLogger(),
         );
     }
 
@@ -285,6 +312,7 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         return new ClientScopeCeilingResolver(
             $this->getConfig(),
             $this->createSupportedScopeReader(),
+            $this->getLogger(),
         );
     }
 
@@ -606,14 +634,123 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         return new RequestedScopeNarrower();
     }
 
-    public function createKeyPairDistinctnessValidator(): KeyPairDistinctnessValidatorInterface
+    public function createAgenticCommerceAuthorizationCodeGrantType(): GrantTypeInterface
     {
-        return new KeyPairDistinctnessValidator($this->getConfig());
+        return new AgenticCommerceAuthorizationCodeGrantType(
+            $this->createAgenticCommerceTokenIssuer(),
+            $this->createTokenConsentReader(),
+            $this->createTokenConsentRevoker(),
+            $this->getAgenticCommerceService(),
+            $this->getOauthCodeFlowFacade(),
+            $this->createS256CodeChallengeVerifier(),
+        );
     }
 
-    public function createRefreshTokenEncryptionKeyDistinctnessValidator(): RefreshTokenEncryptionKeyDistinctnessValidatorInterface
+    public function createS256CodeChallengeVerifier(): CodeChallengeVerifierInterface
     {
-        return new RefreshTokenEncryptionKeyDistinctnessValidator($this->getConfig());
+        return new S256Verifier();
+    }
+
+    public function createAgenticCommerceRefreshTokenGrantType(): GrantTypeInterface
+    {
+        return new AgenticCommerceRefreshTokenGrantType(
+            $this->createAgenticCommerceTokenIssuer(),
+            $this->createTokenConsentReader(),
+            $this->createTokenConsentRevoker(),
+            $this->getConfig(),
+            $this->createRefreshTokenPayloadDecoder(),
+            $this->createRefreshTokenScopeResolver(),
+        );
+    }
+
+    public function createAgenticCommerceTokenIssuer(): AgenticCommerceTokenIssuerInterface
+    {
+        return new AgenticCommerceTokenIssuer(
+            $this->createStorefrontKeySeparationValidator(),
+            $this->createAgenticCommercePrivateKey(),
+            $this->createRefreshTokenWriter(),
+            $this->createAuthorizationDetailsBuilder(),
+            $this->getConfig(),
+            $this->createAgenticCommerceBearerTokenResponse(),
+        );
+    }
+
+    public function createTokenConsentReader(): TokenConsentReaderInterface
+    {
+        return new TokenConsentReader(
+            $this->getRepository(),
+            $this->createPrincipalResolver(),
+            $this->createRefreshTokenIdentifierParser(),
+        );
+    }
+
+    public function createTokenConsentRevoker(): TokenConsentRevokerInterface
+    {
+        return new TokenConsentRevoker($this->createConsentRevoker());
+    }
+
+    public function createAgenticCommerceBearerTokenResponse(): ResponseTypeInterface
+    {
+        return new AgenticCommerceBearerTokenResponse($this->getAgenticCommerceService());
+    }
+
+    public function createRefreshTokenScopeResolver(): RefreshTokenScopeResolverInterface
+    {
+        return new RefreshTokenScopeResolver(
+            $this->createScopeNarrower(),
+            $this->createConsentEventWriter(),
+            $this->getEntityManager(),
+            $this->createConsentConstraintWriter(),
+            $this->createConsentConstraintReader(),
+            $this->createConsentCacheInvalidator(),
+            $this->getConfig(),
+        );
+    }
+
+    public function createRefreshTokenWriter(): RefreshTokenWriterInterface
+    {
+        return new RefreshTokenWriter(
+            $this->getRepository(),
+            $this->getEntityManager(),
+            $this->createRefreshTokenIdentifierGenerator(),
+            $this->createRefreshTokenIdentifierParser(),
+        );
+    }
+
+    public function createRefreshTokenIdentifierGenerator(): RefreshTokenIdentifierGeneratorInterface
+    {
+        return new RefreshTokenIdentifierGenerator();
+    }
+
+    public function createRefreshTokenIdentifierParser(): RefreshTokenIdentifierParserInterface
+    {
+        return new RefreshTokenIdentifierParser();
+    }
+
+    public function createRefreshTokenPayloadDecoder(): RefreshTokenPayloadDecoderInterface
+    {
+        return new RefreshTokenPayloadDecoder($this->getConfig(), $this->getAgenticCommerceService());
+    }
+
+    public function createRefreshTokenRevoker(): RefreshTokenRevokerInterface
+    {
+        return new RefreshTokenRevoker(
+            $this->createRefreshTokenPayloadDecoder(),
+            $this->createRefreshTokenIdentifierParser(),
+            $this->getRepository(),
+            $this->createConsentRevoker(),
+            $this->getLogger(),
+        );
+    }
+
+    public function createAgenticCommercePrivateKey(): CryptKey
+    {
+        return new CryptKey($this->getConfig()->getPrivateKey(), null, false);
+    }
+
+    public function createStorefrontKeySeparationValidator(): StorefrontKeySeparationValidatorInterface
+    {
+        return new StorefrontKeySeparationValidator($this->getConfig());
     }
 
     public function createCompanyRolePermissionScopeFilter(): CompanyRolePermissionScopeFilterInterface

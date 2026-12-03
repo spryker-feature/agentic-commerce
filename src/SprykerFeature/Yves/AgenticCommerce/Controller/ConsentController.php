@@ -12,7 +12,6 @@ namespace SprykerFeature\Yves\AgenticCommerce\Controller;
 use Generated\Shared\Transfer\AgenticCommerceAuthorizationResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentCollectionResponseTransfer;
 use Generated\Shared\Transfer\CustomerTransfer;
-use Spryker\Shared\Log\LoggerTrait;
 use Spryker\Yves\Kernel\View\View;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeature\Yves\AgenticCommerce\Authorization\AuthorizationResponseUrlBuilder;
@@ -31,8 +30,6 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class ConsentController extends AbstractAuthorizationController
 {
-    use LoggerTrait;
-
     public const string TEMPLATE_CONSENT = '@AgenticCommerce/views/consent/consent.twig';
 
     public const string TEMPLATE_RELOGIN = '@AgenticCommerce/views/relogin/relogin.twig';
@@ -211,7 +208,7 @@ class ConsentController extends AbstractAuthorizationController
             $errorMessages[] = (string)$errorTransfer->getMessage();
         }
 
-        $this->getLogger()->warning(static::LOG_MESSAGE_CONSENT_NOT_CREATED, [
+        $this->getFactory()->getLogger()->warning(static::LOG_MESSAGE_CONSENT_NOT_CREATED, [
             static::LOG_CONTEXT_CLIENT_ID => $agenticCommerceAuthorizationResponseTransfer->getAuthorizationRequestOrFail()->getClientId(),
             static::LOG_CONTEXT_ERRORS => $errorMessages,
         ]);

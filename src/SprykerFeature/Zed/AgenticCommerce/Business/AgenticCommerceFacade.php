@@ -33,6 +33,8 @@ use Generated\Shared\Transfer\AgenticCommerceConstraintFieldRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceGrantableScopesResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommercePrincipalCollectionTransfer;
+use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationRequestTransfer;
+use Generated\Shared\Transfer\AgenticCommerceRefreshTokenRevocationResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceScopeCollectionTransfer;
 use Generated\Shared\Transfer\AgenticCommerceScopeCriteriaTransfer;
 use Generated\Shared\Transfer\CustomerTransfer;
@@ -249,6 +251,19 @@ class AgenticCommerceFacade extends AbstractFacade implements AgenticCommerceFac
         return $this->getFactory()
             ->createConsentUsageValidator()
             ->validateAgenticCommerceConsentUsage($agenticCommerceConsentUsageRequestTransfer);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function revokeAgenticCommerceRefreshToken(
+        AgenticCommerceRefreshTokenRevocationRequestTransfer $agenticCommerceRefreshTokenRevocationRequestTransfer
+    ): AgenticCommerceRefreshTokenRevocationResponseTransfer {
+        return $this->getFactory()
+            ->createRefreshTokenRevoker()
+            ->revokeAgenticCommerceRefreshToken($agenticCommerceRefreshTokenRevocationRequestTransfer);
     }
 
     /**

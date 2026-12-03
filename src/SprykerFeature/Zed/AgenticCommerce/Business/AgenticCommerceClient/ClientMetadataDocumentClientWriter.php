@@ -16,16 +16,14 @@ use Generated\Shared\Transfer\AgenticCommerceClientTransfer;
 use Generated\Shared\Transfer\OauthClientTransfer;
 use PDOException;
 use Propel\Runtime\Exception\PropelException;
+use Psr\Log\LoggerInterface;
 use Spryker\Shared\Kernel\Transfer\Exception\NullValueException;
-use Spryker\Shared\Log\LoggerTrait;
 use Spryker\Zed\Oauth\Business\OauthFacadeInterface;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Persistence\AgenticCommerceRepositoryInterface;
 
 class ClientMetadataDocumentClientWriter implements ClientMetadataDocumentClientWriterInterface
 {
-    use LoggerTrait;
-
     protected const string DATE_TIME_FORMAT = 'Y-m-d H:i:s';
 
     protected const string INTERVAL_SECONDS_FORMAT = 'PT%dS';
@@ -44,7 +42,8 @@ class ClientMetadataDocumentClientWriter implements ClientMetadataDocumentClient
         protected AgenticCommerceRepositoryInterface $agenticCommerceRepository,
         protected OauthFacadeInterface $oauthFacade,
         protected ClientScopeCeilingResolverInterface $clientScopeCeilingResolver,
-        protected SelfRegisteredClientWriterInterface $selfRegisteredClientWriter
+        protected SelfRegisteredClientWriterInterface $selfRegisteredClientWriter,
+        protected LoggerInterface $logger
     ) {
     }
 
@@ -69,7 +68,7 @@ class ClientMetadataDocumentClientWriter implements ClientMetadataDocumentClient
         }
 
         if ($this->isTakenByAnotherOauthClient($clientTransfer->getClientIdentifierOrFail())) {
-            $this->getLogger()->warning('Client metadata document names a client identifier that an OAuth client outside Agentic Commerce holds.', ['host' => parse_url($clientTransfer->getClientIdentifierOrFail(), PHP_URL_HOST)]);
+            $this->logger->warning('Client metadata document names a client identifier that an OAuth client outside Agentic Commerce holds.', ['host' => parse_url($clientTransfer->getClientIdentifierOrFail(), PHP_URL_HOST)]);
 
             return null;
         }
@@ -104,7 +103,7 @@ class ClientMetadataDocumentClientWriter implements ClientMetadataDocumentClient
      */
     protected function findClientCreatedConcurrently(string $clientIdentifier, PropelException|NullValueException $exception): ?AgenticCommerceClientTransfer
     {
-        $this->getLogger()->notice('Client from a metadata document was created concurrently; the stored client is used.', ['host' => parse_url($clientIdentifier, PHP_URL_HOST), 'exception' => $exception::class]);
+        $this->logger->notice('Client from a metadata document was created concurrently; the stored client is used.', ['host' => parse_url($clientIdentifier, PHP_URL_HOST), 'exception' => $exception::class]);
 
         $storedClientTransfer = $this->agenticCommerceRepository->findAgenticCommerceClientByClientIdentifier($clientIdentifier);
 

@@ -72,3 +72,15 @@ suites:
                 - \SprykerTest\Shared\Quote\Helper\PersistentQuoteHelper
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceCartHandoffHelper
                 - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommerceCheckoutHelper
+
+    Communication:
+        path: Communication
+        actor: AgenticCommerceCommunicationTester
+        modules:
+            enabled:
+                - Asserts
+                - \SprykerTest\Shared\Testify\Helper\Environment
+                - \SprykerTest\Shared\Testify\Helper\LocatorHelper
+                - \SprykerTest\Shared\Testify\Helper\ConfigHelper
+                - \SprykerTest\Shared\Testify\Helper\DependencyHelper
+                - \SprykerTest\Service\Container\Helper\ContainerHelper

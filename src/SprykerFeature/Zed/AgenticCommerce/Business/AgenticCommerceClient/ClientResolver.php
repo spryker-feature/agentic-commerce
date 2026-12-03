@@ -12,14 +12,12 @@ namespace SprykerFeature\Zed\AgenticCommerce\Business\AgenticCommerceClient;
 use DateTimeImmutable;
 use Generated\Shared\Transfer\AgenticCommerceClientResolveResponseTransfer;
 use Generated\Shared\Transfer\AgenticCommerceClientTransfer;
-use Spryker\Shared\Log\LoggerTrait;
+use Psr\Log\LoggerInterface;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Persistence\AgenticCommerceRepositoryInterface;
 
 class ClientResolver implements ClientResolverInterface
 {
-    use LoggerTrait;
-
     protected const string URL_SCHEME_SEPARATOR = '://';
 
     public function __construct(
@@ -30,7 +28,8 @@ class ClientResolver implements ClientResolverInterface
         protected ClientMetadataDocumentClientWriterInterface $clientMetadataDocumentClientWriter,
         protected BlockedClientMatcherInterface $blockedClientMatcher,
         protected ClientMetadataDocumentFailureCacheInterface $clientMetadataDocumentFailureCache,
-        protected ClientMetadataDocumentRefusalCheckerInterface $clientMetadataDocumentRefusalChecker
+        protected ClientMetadataDocumentRefusalCheckerInterface $clientMetadataDocumentRefusalChecker,
+        protected LoggerInterface $logger
     ) {
     }
 
@@ -155,7 +154,7 @@ class ClientResolver implements ClientResolverInterface
         string $failureReason,
         string $clientIdentifier
     ): AgenticCommerceClientResolveResponseTransfer {
-        $this->getLogger()->warning('Client could not be resolved from its metadata document.', ['reason' => $failureReason, 'host' => parse_url($clientIdentifier, PHP_URL_HOST)]);
+        $this->logger->warning('Client could not be resolved from its metadata document.', ['reason' => $failureReason, 'host' => parse_url($clientIdentifier, PHP_URL_HOST)]);
 
         return $resolveResponseTransfer->setFailureReason($failureReason);
     }

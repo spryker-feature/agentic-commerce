@@ -36,11 +36,6 @@ class ClientMetadataValidator implements ClientMetadataValidatorInterface
     protected const string PATTERN_BLANK_CLIENT_NAME = '/^[\s\p{Z}]*$/u';
 
     /**
-     * @var non-empty-string
-     */
-    protected const string SCOPE_DELIMITER = ' ';
-
-    /**
      * @var list<string>
      */
     protected const array SUPPORTED_GRANT_TYPES = [
@@ -79,7 +74,7 @@ class ClientMetadataValidator implements ClientMetadataValidatorInterface
             return $this->createInvalidResponse(SharedAgenticCommerceConfig::ERROR_INVALID_CLIENT_METADATA, $metadataError);
         }
 
-        $requestedScopes = array_filter(explode(static::SCOPE_DELIMITER, (string)$clientMetadataTransfer->getScope()));
+        $requestedScopes = array_filter(explode(SharedAgenticCommerceConfig::SCOPE_DELIMITER, (string)$clientMetadataTransfer->getScope()));
 
         return (new AgenticCommerceClientMetadataValidationResponseTransfer())
             ->setIsValid(true)

@@ -389,6 +389,11 @@ class AgenticCommerceConfig extends AbstractSharedConfig
     public const string REFRESH_TOKEN_IDENTIFIER_SEPARATOR = '.';
 
     /**
+     * @var non-empty-string
+     */
+    public const string SCOPE_DELIMITER = ' ';
+
+    /**
      * An action scope is `<resource>:<action>`, each part lower-case words joined by hyphens.
      */
     public const string DELEGATED_SCOPE_PATTERN = '/^[a-z]+(-[a-z]+)*:[a-z]+(-[a-z]+)*$/';

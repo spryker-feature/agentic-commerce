@@ -9,17 +9,16 @@ declare(strict_types = 1);
 
 namespace SprykerFeature\Zed\AgenticCommerce\Business\AgenticCommerceClient;
 
-use Spryker\Shared\Log\LoggerTrait;
+use Psr\Log\LoggerInterface;
 use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Business\Scope\SupportedScopeReaderInterface;
 
 class ClientScopeCeilingResolver implements ClientScopeCeilingResolverInterface
 {
-    use LoggerTrait;
-
     public function __construct(
         protected AgenticCommerceConfig $agenticCommerceConfig,
-        protected SupportedScopeReaderInterface $supportedScopeReader
+        protected SupportedScopeReaderInterface $supportedScopeReader,
+        protected LoggerInterface $logger
     ) {
     }
 
@@ -59,7 +58,7 @@ class ClientScopeCeilingResolver implements ClientScopeCeilingResolverInterface
         $unsupportedScopes = array_values(array_diff($scopeCeiling, $supportedScopeCeiling));
 
         if ($unsupportedScopes !== []) {
-            $this->getLogger()->warning('Configured scope ceiling names scopes that are not supported; they are left out.', ['scopes' => $unsupportedScopes]);
+            $this->logger->warning('Configured scope ceiling names scopes that are not supported; they are left out.', ['scopes' => $unsupportedScopes]);
         }
 
         return $supportedScopeCeiling;

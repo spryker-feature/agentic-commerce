@@ -9,6 +9,7 @@ declare(strict_types = 1);
 
 namespace SprykerFeature\Yves\AgenticCommerce;
 
+use Psr\Log\LoggerInterface;
 use Spryker\Client\Currency\CurrencyClientInterface;
 use Spryker\Client\Customer\CustomerClientInterface;
 use Spryker\Client\GlossaryStorage\GlossaryStorageClientInterface;
@@ -16,6 +17,7 @@ use Spryker\Client\MultiCart\MultiCartClientInterface;
 use Spryker\Client\Permission\PermissionClientInterface;
 use Spryker\Client\Session\SessionClientInterface;
 use Spryker\Client\Store\StoreClientInterface;
+use Spryker\Shared\Log\LoggerFactory;
 use Spryker\Yves\Kernel\AbstractFactory;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Shared\AgenticCommerce\Request\RequestClientDataMapper;
@@ -113,6 +115,7 @@ class AgenticCommerceFactory extends AbstractFactory
             $this->getStoreClient(),
             $this->getCurrencyClient(),
             $this->getConfig(),
+            $this->getLogger(),
         );
     }
 
@@ -208,5 +211,10 @@ class AgenticCommerceFactory extends AbstractFactory
     public function getFormFactory(): FormFactoryInterface
     {
         return $this->getProvidedDependency(static::SERVICE_FORM_FACTORY);
+    }
+
+    public function getLogger(): LoggerInterface
+    {
+        return LoggerFactory::getInstance();
     }
 }

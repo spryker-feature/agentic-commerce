@@ -12,6 +12,7 @@ namespace SprykerFeatureTest\Zed\AgenticCommerce\Business\AgenticCommerceClient;
 use Codeception\Test\Unit;
 use DateTimeImmutable;
 use Generated\Shared\Transfer\AgenticCommerceClientTransfer;
+use Psr\Log\NullLogger;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Business\AgenticCommerceClient\ClientMetadataDocumentClientWriterInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\AgenticCommerceClient\ClientMetadataDocumentFailureCacheInterface;
@@ -158,6 +159,7 @@ class ClientResolverTest extends Unit
             $businessFactory->createBlockedClientMatcher(),
             $this->createMock(ClientMetadataDocumentFailureCacheInterface::class),
             $businessFactory->createClientMetadataDocumentRefusalChecker(),
+            new NullLogger(),
         );
     }
 }
