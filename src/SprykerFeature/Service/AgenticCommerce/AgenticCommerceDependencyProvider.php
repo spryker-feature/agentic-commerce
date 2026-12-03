@@ -37,6 +37,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return list<\SprykerFeature\Service\AgenticCommerce\Dependency\Plugin\AgenticCommerceProtectedResourceProviderPluginInterface>
      */
     protected function getAgenticCommerceProtectedResourceProviderPlugins(): array
@@ -54,6 +56,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return list<\SprykerFeature\Service\AgenticCommerce\Dependency\Plugin\AgenticCommerceMcpToolScopeProviderPluginInterface>
      */
     protected function getAgenticCommerceMcpToolScopeProviderPlugins(): array

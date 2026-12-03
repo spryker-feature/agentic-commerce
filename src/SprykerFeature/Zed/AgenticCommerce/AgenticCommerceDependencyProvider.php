@@ -460,6 +460,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
      * Specification:
      * - Each plugin declares the scopes of the module that ships it; the scopes of all plugins are merged in stack order, the first declaration of a name wins.
      *
+     * @api
+     *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceScopeProviderPluginInterface>
      */
     protected function getAgenticCommerceScopeProviderPlugins(): array
@@ -468,6 +470,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceConsentPostRevokePluginInterface>
      */
     protected function getAgenticCommerceConsentPostRevokePlugins(): array
@@ -480,6 +484,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
      * - Housekeeping keeps every consent event a plugin retains, its consent and that consent's client.
      * - Without a plugin housekeeping prunes no consent event and no inactive consent at all, and logs a warning on every run.
      *
+     * @api
+     *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceConsentEventRetentionPluginInterface>
      */
     protected function getAgenticCommerceConsentEventRetentionPlugins(): array
@@ -491,6 +497,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
      * Specification:
      * - The stack is first-applicable: the first plugin in stack order that returns a principal candidate supplies all candidates.
      *
+     * @api
+     *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommercePrincipalResolverPluginInterface>
      */
     protected function getAgenticCommercePrincipalResolverPlugins(): array
@@ -499,6 +507,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceScopeFilterPluginInterface>
      */
     protected function getAgenticCommerceScopeFilterPlugins(): array
@@ -510,6 +520,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
      * Specification:
      * - Each plugin declares one per-consent constraint; the consent page offers the applicable ones in stack order.
      * - A stored constraint whose type no plugin declares is ignored when read and stays in the database.
+     *
+     * @api
      *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceConsentConstraintPluginInterface>
      */
@@ -523,6 +535,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
      * - Each plugin enforces one consent constraint type when an order is placed; they run in stack order before the order placement checker plugins, and the first refusal wins.
      * - A stored constraint whose type no plugin checks is skipped with a logged warning, so unwiring a plugin removes its enforcement.
      *
+     * @api
+     *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceOrderConstraintCheckerPluginInterface>
      */
     protected function getAgenticCommerceOrderConstraintCheckerPlugins(): array
@@ -535,6 +549,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
      * - Each plugin checks the order placement of one kind of principal. Every plugin applicable for the principal is asked in stack order, and the first result that is not `allowed` is returned.
      * - The consent page hint of the order limit uses the first applicable plugin only.
      * - Without an applicable plugin, nothing is checked beyond the generic consent rules.
+     *
+     * @api
      *
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceOrderPlacementCheckerPluginInterface>
      */
