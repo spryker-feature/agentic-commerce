@@ -32,6 +32,10 @@ class AgenticCommerceConfig extends AbstractBundleConfig
 
     protected const string FIREWALL_NAME = 'agentic_commerce';
 
+    protected const int UPDATE_CART_MAX_ITEMS = 50;
+
+    protected const int UPDATE_CART_MAX_QUANTITY = 1000;
+
     /**
      * Specification:
      * - Returns whether delegated access is switched on, as `\SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig::isConfigured()` decides.
@@ -131,5 +135,125 @@ class AgenticCommerceConfig extends AbstractBundleConfig
     public function getConsentCacheTtlSeconds(): int
     {
         return $this->getSharedConfig()->getConsentCacheTtlSeconds();
+    }
+
+    /**
+     * Specification:
+     * - Returns the storefront URL that redeems a cart hand-off token, as `\SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig::getCartHandoffUrl()` builds it.
+     *
+     * @api
+     */
+    public function getCartHandoffUrl(string $token): string
+    {
+        return $this->getSharedConfig()->getCartHandoffUrl($token);
+    }
+
+    /**
+     * Specification:
+     * - Returns the attributes per resource type that the company context tool returns to the agent; every other attribute is dropped and every kept text is sanitized.
+     *
+     * @api
+     *
+     * @return array<string, array<int|string, mixed>>
+     */
+    public function getCompanyContextResultShape(): array
+    {
+        return [
+            'company-users' => ['isActive', 'isDefault'],
+            'companies' => ['uuid', 'name', 'status'],
+            'company-business-units' => ['uuid', 'name', 'email', 'phone'],
+            'company-business-unit-addresses' => ['uuid', 'address1', 'address2', 'address3', 'zipCode', 'city', 'iso2Code', 'phone'],
+        ];
+    }
+
+    /**
+     * Specification:
+     * - Returns the attributes per resource type that the product search tool returns to the agent; every other attribute is dropped and every kept text is sanitized.
+     *
+     * @api
+     *
+     * @return array<string, array<int|string, mixed>>
+     */
+    public function getProductSearchResultShape(): array
+    {
+        return [
+            'catalog-search' => ['abstractProducts' => ['abstractSku', 'abstractName', 'price']],
+        ];
+    }
+
+    /**
+     * Specification:
+     * - Returns the attributes per resource type that the product tool returns to the agent; every other attribute is dropped and every kept text is sanitized.
+     *
+     * @api
+     *
+     * @return array<string, array<int|string, mixed>>
+     */
+    public function getProductResultShape(): array
+    {
+        return [
+            'abstract-products' => ['sku', 'name', 'description', 'attributes', 'concreteProductSkus'],
+            'abstract-product-prices' => ['price', 'prices'],
+            'abstract-product-availabilities' => ['availability', 'quantity'],
+        ];
+    }
+
+    /**
+     * Specification:
+     * - Returns the attributes per resource type that the cart read and cart update tools returns to the agent; every other attribute is dropped and every kept text is sanitized.
+     *
+     * @api
+     *
+     * @return array<string, array<int|string, mixed>>
+     */
+    public function getCartResultShape(): array
+    {
+        return [
+            'carts' => ['name', 'currency', 'priceMode', 'isDefault', 'totals' => ['subtotal', 'discountTotal', 'taxTotal', 'expenseTotal', 'grandTotal', 'priceToPay']],
+            'items' => ['sku', 'quantity', 'abstractSku', 'calculations' => ['unitPrice', 'sumPrice']],
+        ];
+    }
+
+    /**
+     * Specification:
+     * - Returns the attributes per resource type that the order tool returns to the agent; every other attribute is dropped and every kept text is sanitized.
+     *
+     * @api
+     *
+     * @return array<string, array<int|string, mixed>>
+     */
+    public function getOrderResultShape(): array
+    {
+        return [
+            'orders' => [
+                'orderReference',
+                'createdAt',
+                'currencyIsoCode',
+                'totals' => ['subtotal', 'discountTotal', 'taxTotal', 'expenseTotal', 'grandTotal'],
+                'items' => ['sku', 'name', 'quantity', 'state', 'sumPrice'],
+            ],
+        ];
+    }
+
+    /**
+     * Specification:
+     * - Returns the maximum number of entries the update cart tool accepts in its `items` argument; the tool refuses a longer list.
+     *
+     * @api
+     */
+    public function getUpdateCartMaxItems(): int
+    {
+        return static::UPDATE_CART_MAX_ITEMS;
+    }
+
+    /**
+     * Specification:
+     * - Returns the maximum quantity the update cart tool adds for one SKU in one call, after entries with the same SKU are merged; the tool refuses a higher quantity.
+     *
+     * @api
+     */
+    public function getUpdateCartMaxQuantity(): int
+    {
+        return static::UPDATE_CART_MAX_QUANTITY;
     }
 }

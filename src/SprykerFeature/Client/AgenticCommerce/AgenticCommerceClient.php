@@ -517,4 +517,24 @@ class AgenticCommerceClient extends AbstractClient implements AgenticCommerceCli
             ->createAgenticCommerceStub()
             ->redeemAgenticCommerceCartHandoff($agenticCommerceCartHandoffRedeemRequestTransfer);
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function acquireAgenticCommerceCartWriteLock(string $cartUuid): bool
+    {
+        return $this->getFactory()->createCartWriteLock()->acquire($cartUuid);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @api
+     */
+    public function releaseAgenticCommerceCartWriteLock(string $cartUuid): void
+    {
+        $this->getFactory()->createCartWriteLock()->release($cartUuid);
+    }
 }

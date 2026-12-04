@@ -69,6 +69,8 @@ class AgenticCommerceConfig extends AbstractBundleConfig
 
     protected const int TOKEN_TIME_LEEWAY_IN_SECONDS = 5;
 
+    protected const int CART_WRITE_LOCK_TTL_IN_SECONDS = 30;
+
     /**
      * @api
      */
@@ -255,6 +257,17 @@ class AgenticCommerceConfig extends AbstractBundleConfig
     public function getLastUsedAtWriteIntervalInSeconds(): int
     {
         return $this->getSharedConfig()->getLastUsedAtWriteIntervalInSeconds();
+    }
+
+    /**
+     * Specification:
+     * - Returns the seconds a cart write lock lives when the call that took it does not free it.
+     *
+     * @api
+     */
+    public function getCartWriteLockTtlInSeconds(): int
+    {
+        return static::CART_WRITE_LOCK_TTL_IN_SECONDS;
     }
 
     protected function getRedisConnectionCredentials(): RedisCredentialsTransfer

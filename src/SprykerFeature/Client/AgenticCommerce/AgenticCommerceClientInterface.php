@@ -492,4 +492,26 @@ interface AgenticCommerceClientInterface
     public function redeemCartHandoff(
         AgenticCommerceCartHandoffRedeemRequestTransfer $agenticCommerceCartHandoffRedeemRequestTransfer
     ): AgenticCommerceCartHandoffRedeemResponseTransfer;
+
+    /**
+     * Specification:
+     * - Makes no Zed request.
+     * - Takes the write lock of the cart in the delegated access Redis and returns true.
+     * - Returns false while another call holds the lock of the cart.
+     * - Returns false when Redis is not reachable (fail closed), after logging one error.
+     * - The lock expires after `AgenticCommerceConfig::getCartWriteLockTtlInSeconds()` when it is not freed.
+     *
+     * @api
+     */
+    public function acquireAgenticCommerceCartWriteLock(string $cartUuid): bool;
+
+    /**
+     * Specification:
+     * - Makes no Zed request.
+     * - Frees the write lock of the cart in the delegated access Redis.
+     * - Logs one error when Redis is not reachable; the lock then expires on its own.
+     *
+     * @api
+     */
+    public function releaseAgenticCommerceCartWriteLock(string $cartUuid): void;
 }

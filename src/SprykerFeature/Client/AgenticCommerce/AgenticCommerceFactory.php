@@ -25,6 +25,8 @@ use SprykerFeature\Client\AgenticCommerce\Expander\SecurityBlockerConfigurationS
 use SprykerFeature\Client\AgenticCommerce\Expander\SecurityBlockerConfigurationSettingsExpanderInterface;
 use SprykerFeature\Client\AgenticCommerce\KillSwitch\KillSwitch;
 use SprykerFeature\Client\AgenticCommerce\KillSwitch\KillSwitchInterface;
+use SprykerFeature\Client\AgenticCommerce\Lock\CartWriteLock;
+use SprykerFeature\Client\AgenticCommerce\Lock\CartWriteLockInterface;
 use SprykerFeature\Client\AgenticCommerce\Redis\AgenticCommerceRedisWrapper;
 use SprykerFeature\Client\AgenticCommerce\Redis\AgenticCommerceRedisWrapperInterface;
 use SprykerFeature\Client\AgenticCommerce\SecurityBlocker\RateLimitChecker;
@@ -75,6 +77,11 @@ class AgenticCommerceFactory extends AbstractFactory
     public function createMetadataDocumentFailureCache(): MetadataDocumentFailureCacheInterface
     {
         return new MetadataDocumentFailureCache($this->createAgenticCommerceRedisWrapper(), $this->getLogger());
+    }
+
+    public function createCartWriteLock(): CartWriteLockInterface
+    {
+        return new CartWriteLock($this->createAgenticCommerceRedisWrapper(), $this->getConfig(), $this->getLogger());
     }
 
     public function createRateLimitChecker(): RateLimitCheckerInterface

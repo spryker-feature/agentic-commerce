@@ -63,3 +63,6 @@ suites:
     GlueStore:
         <<: *glueSuite
         path: Store
+    GlueTool:
+        <<: *glueSuite
+        path: Tool
