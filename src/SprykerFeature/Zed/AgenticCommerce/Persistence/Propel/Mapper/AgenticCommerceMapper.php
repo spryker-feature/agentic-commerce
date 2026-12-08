@@ -108,7 +108,6 @@ class AgenticCommerceMapper
             ->setRevokedAt($agenticCommerceConsentEntity->getRevokedAt(static::DATE_TIME_FORMAT))
             ->setRevokedBy($agenticCommerceConsentEntity->getRevokedBy())
             ->setCreatedAt($agenticCommerceConsentEntity->getCreatedAt(static::DATE_TIME_FORMAT))
-            ->setRefreshTokenIdentifier($agenticCommerceConsentEntity->getRefreshTokenIdentifier())
             ->setAgenticCommerceClient(
                 $this->mapAgenticCommerceClientEntityToAgenticCommerceClientTransfer($agenticCommerceClientEntity, new AgenticCommerceClientTransfer()),
             );

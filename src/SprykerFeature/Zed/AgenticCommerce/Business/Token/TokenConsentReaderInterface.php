@@ -23,5 +23,9 @@ interface TokenConsentReaderInterface
      */
     public function getUsableConsentByRefreshTokenIdentifier(string $refreshTokenIdentifier, string $clientIdentifier): AgenticCommerceConsentTransfer;
 
-    public function findActivePrincipalUserIdentifier(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): ?string;
+    public function findConsentByRefreshTokenIdentifier(string $refreshTokenIdentifier): ?AgenticCommerceConsentTransfer;
+
+    public function findCurrentRefreshTokenIdentifier(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): ?string;
+
+    public function findPrincipalIdentifier(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): ?string;
 }

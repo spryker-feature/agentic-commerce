@@ -24,7 +24,7 @@ class AgenticCommerceRequestConsentHelper extends Module
     /**
      * @uses \SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\Application\AgenticCommerceBackendGatewayApplicationPlugin::SERVICE_REQUEST_CONSENT_UUID
      */
-    protected const string SERVICE_REQUEST_CONSENT_UUID = 'agentic_commerce_request_consent_uuid';
+    public const string SERVICE_REQUEST_CONSENT_UUID = 'agentic_commerce_request_consent_uuid';
 
     /**
      * @uses \SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\Application\AgenticCommerceBackendGatewayApplicationPlugin::SERVICE_ZED_REQUEST

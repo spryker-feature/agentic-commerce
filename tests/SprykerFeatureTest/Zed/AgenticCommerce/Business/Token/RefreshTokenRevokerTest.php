@@ -19,7 +19,7 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Exception\InvalidRefreshTokenExc
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenIdentifierParser;
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenPayloadDecoderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenRevoker;
-use SprykerFeature\Zed\AgenticCommerce\Persistence\AgenticCommerceRepositoryInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Token\TokenConsentReaderInterface;
 
 /**
  * Auto-generated group annotations
@@ -43,6 +43,8 @@ class RefreshTokenRevokerTest extends Unit
     protected const string CONSENT_UUID = '11111111-1111-1111-1111-111111111111';
 
     protected const string REFRESH_TOKEN_IDENTIFIER = '11111111-1111-1111-1111-111111111111.random-part';
+
+    protected const int ID_CONSENT = 1;
 
     protected const string ROTATED_REFRESH_TOKEN_IDENTIFIER = '11111111-1111-1111-1111-111111111111.rotated-random-part';
 
@@ -84,8 +86,9 @@ class RefreshTokenRevokerTest extends Unit
             $refreshTokenPayloadDecoderMock->method('decodeRefreshTokenIdentifier')->willReturn($decodedRefreshTokenIdentifier);
         }
 
-        $agenticCommerceRepositoryMock = $this->createMock(AgenticCommerceRepositoryInterface::class);
-        $agenticCommerceRepositoryMock->method('findAgenticCommerceConsentByUuid')->willReturn($agenticCommerceConsentTransfer);
+        $tokenConsentReaderMock = $this->createMock(TokenConsentReaderInterface::class);
+        $tokenConsentReaderMock->method('findConsentByRefreshTokenIdentifier')->willReturn($agenticCommerceConsentTransfer);
+        $tokenConsentReaderMock->method('findCurrentRefreshTokenIdentifier')->willReturn(static::ROTATED_REFRESH_TOKEN_IDENTIFIER);
 
         $consentRevokerMock = $this->createMock(ConsentRevokerInterface::class);
         $consentRevokerMock->expects($this->never())->method('revokeAgenticCommerceConsentsBySystem');
@@ -98,7 +101,7 @@ class RefreshTokenRevokerTest extends Unit
         $refreshTokenRevoker = new RefreshTokenRevoker(
             $refreshTokenPayloadDecoderMock,
             new RefreshTokenIdentifierParser(),
-            $agenticCommerceRepositoryMock,
+            $tokenConsentReaderMock,
             $consentRevokerMock,
             $loggerMock,
         );
@@ -143,21 +146,21 @@ class RefreshTokenRevokerTest extends Unit
             ],
             'consent of another client' => [
                 static::REFRESH_TOKEN_IDENTIFIER,
-                $this->createConsentTransfer(static::OTHER_CLIENT_IDENTIFIER, AgenticCommerceConfig::CONSENT_STATUS_ACTIVE, static::REFRESH_TOKEN_IDENTIFIER),
+                $this->createConsentTransfer(static::OTHER_CLIENT_IDENTIFIER, AgenticCommerceConfig::CONSENT_STATUS_ACTIVE),
                 static::LOG_LEVEL_WARNING,
                 static::LOG_MESSAGE_CONSENT_OF_ANOTHER_CLIENT,
                 ['client_id' => static::CLIENT_IDENTIFIER, 'consent_uuid' => static::CONSENT_UUID],
             ],
             'consent no longer active' => [
                 static::REFRESH_TOKEN_IDENTIFIER,
-                $this->createConsentTransfer(static::CLIENT_IDENTIFIER, AgenticCommerceConfig::CONSENT_STATUS_EXPIRED, static::REFRESH_TOKEN_IDENTIFIER),
+                $this->createConsentTransfer(static::CLIENT_IDENTIFIER, AgenticCommerceConfig::CONSENT_STATUS_EXPIRED),
                 static::LOG_LEVEL_INFO,
                 static::LOG_MESSAGE_CONSENT_NOT_ACTIVE,
                 ['client_id' => static::CLIENT_IDENTIFIER, 'consent_uuid' => static::CONSENT_UUID, 'status' => AgenticCommerceConfig::CONSENT_STATUS_EXPIRED],
             ],
             'token rotated' => [
                 static::REFRESH_TOKEN_IDENTIFIER,
-                $this->createConsentTransfer(static::CLIENT_IDENTIFIER, AgenticCommerceConfig::CONSENT_STATUS_ACTIVE, static::ROTATED_REFRESH_TOKEN_IDENTIFIER),
+                $this->createConsentTransfer(static::CLIENT_IDENTIFIER, AgenticCommerceConfig::CONSENT_STATUS_ACTIVE),
                 static::LOG_LEVEL_INFO,
                 static::LOG_MESSAGE_TOKEN_ROTATED,
                 ['client_id' => static::CLIENT_IDENTIFIER, 'consent_uuid' => static::CONSENT_UUID],
@@ -165,12 +168,12 @@ class RefreshTokenRevokerTest extends Unit
         ];
     }
 
-    protected function createConsentTransfer(string $clientIdentifier, string $status, string $refreshTokenIdentifier): AgenticCommerceConsentTransfer
+    protected function createConsentTransfer(string $clientIdentifier, string $status): AgenticCommerceConsentTransfer
     {
         return (new AgenticCommerceConsentTransfer())
+            ->setIdAgenticCommerceConsent(static::ID_CONSENT)
             ->setUuid(static::CONSENT_UUID)
             ->setClientIdentifier($clientIdentifier)
-            ->setStatus($status)
-            ->setRefreshTokenIdentifier($refreshTokenIdentifier);
+            ->setStatus($status);
     }
 }

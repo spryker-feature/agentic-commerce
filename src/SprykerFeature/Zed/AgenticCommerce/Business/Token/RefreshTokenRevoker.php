@@ -17,7 +17,6 @@ use Psr\Log\LoggerInterface;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentRevokerInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Exception\InvalidRefreshTokenException;
-use SprykerFeature\Zed\AgenticCommerce\Persistence\AgenticCommerceRepositoryInterface;
 
 class RefreshTokenRevoker implements RefreshTokenRevokerInterface
 {
@@ -42,7 +41,7 @@ class RefreshTokenRevoker implements RefreshTokenRevokerInterface
     public function __construct(
         protected RefreshTokenPayloadDecoderInterface $refreshTokenPayloadDecoder,
         protected RefreshTokenIdentifierParserInterface $refreshTokenIdentifierParser,
-        protected AgenticCommerceRepositoryInterface $agenticCommerceRepository,
+        protected TokenConsentReaderInterface $tokenConsentReader,
         protected ConsentRevokerInterface $consentRevoker,
         protected LoggerInterface $logger
     ) {
@@ -76,13 +75,12 @@ class RefreshTokenRevoker implements RefreshTokenRevokerInterface
             return;
         }
 
-        $consentUuid = $this->refreshTokenIdentifierParser->extractConsentUuid($refreshTokenIdentifier);
-        $agenticCommerceConsentTransfer = $consentUuid === null ? null : $this->agenticCommerceRepository->findAgenticCommerceConsentByUuid($consentUuid);
+        $agenticCommerceConsentTransfer = $this->tokenConsentReader->findConsentByRefreshTokenIdentifier($refreshTokenIdentifier);
 
         if ($agenticCommerceConsentTransfer === null) {
             $this->logger->info(static::LOG_MESSAGE_CONSENT_UNKNOWN, [
                 static::LOG_CONTEXT_CLIENT_ID => $clientIdentifier,
-                static::LOG_CONTEXT_CONSENT_UUID => $consentUuid,
+                static::LOG_CONTEXT_CONSENT_UUID => $this->refreshTokenIdentifierParser->extractConsentUuid($refreshTokenIdentifier),
             ]);
 
             return;
@@ -107,7 +105,7 @@ class RefreshTokenRevoker implements RefreshTokenRevokerInterface
             return;
         }
 
-        if ($agenticCommerceConsentTransfer->getRefreshTokenIdentifier() !== $refreshTokenIdentifier) {
+        if ($this->tokenConsentReader->findCurrentRefreshTokenIdentifier($agenticCommerceConsentTransfer) !== $refreshTokenIdentifier) {
             $this->logger->info(static::LOG_MESSAGE_TOKEN_ROTATED, $logContext);
 
             return;

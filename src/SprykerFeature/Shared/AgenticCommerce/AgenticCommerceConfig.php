@@ -203,6 +203,8 @@ class AgenticCommerceConfig extends AbstractSharedConfig
 
     public const string SCOPE_ORDER_PLACE = 'order:place';
 
+    public const string SCOPE_PRINCIPAL_READ = 'agentic-commerce:principal-read';
+
     public const string RESULT_ALLOWED = 'allowed';
 
     public const string RESULT_REQUIRES_APPROVAL = 'requires_approval';

@@ -65,9 +65,9 @@ class ConsentResolver implements ConsentResolverInterface
         }
 
         $agenticCommercePrincipalTransfer = $this->findCandidatePrincipal($agenticCommerceConsentTransfer, $customerTransfer);
-        $userIdentifier = $agenticCommercePrincipalTransfer !== null ? $this->principalResolver->buildUserIdentifier($agenticCommercePrincipalTransfer) : null;
+        $principalIdentifier = $agenticCommercePrincipalTransfer !== null ? $this->principalResolver->buildPrincipalIdentifier($agenticCommercePrincipalTransfer) : null;
 
-        if ($agenticCommercePrincipalTransfer === null || $userIdentifier === null) {
+        if ($agenticCommercePrincipalTransfer === null || $principalIdentifier === null) {
             $errorMessages[] = static::ERROR_PRINCIPAL_NOT_FOUND;
 
             return $errorMessages;
@@ -89,7 +89,7 @@ class ConsentResolver implements ConsentResolverInterface
             ->setPrincipalReference($agenticCommercePrincipalTransfer->getPrincipalReferenceOrFail())
             ->setIdStore($storeTransfer->getIdStoreOrFail())
             ->setStoreName($storeTransfer->getNameOrFail())
-            ->setUserIdentifier($userIdentifier);
+            ->setUserIdentifier($principalIdentifier);
 
         return [];
     }

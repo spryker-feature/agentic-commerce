@@ -16,6 +16,7 @@ use League\OAuth2\Server\CodeChallengeVerifiers\CodeChallengeVerifierInterface;
 use League\OAuth2\Server\CodeChallengeVerifiers\S256Verifier;
 use League\OAuth2\Server\CryptKey;
 use League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
+use Spryker\Service\UtilEncoding\UtilEncodingServiceInterface;
 use Spryker\Shared\Log\LoggerTrait;
 use Spryker\Zed\Category\Business\CategoryFacadeInterface;
 use Spryker\Zed\CompanyRole\Business\CompanyRoleFacadeInterface;
@@ -27,6 +28,7 @@ use Spryker\Zed\Money\Business\MoneyFacadeInterface;
 use Spryker\Zed\Oauth\Business\Model\League\Grant\GrantTypeInterface;
 use Spryker\Zed\Oauth\Business\OauthFacadeInterface;
 use Spryker\Zed\OauthCodeFlow\Business\OauthCodeFlowFacadeInterface;
+use Spryker\Zed\OauthCompanyUser\Business\OauthCompanyUserFacadeInterface;
 use Spryker\Zed\Permission\Business\PermissionFacadeInterface;
 use Spryker\Zed\ProductCategory\Business\ProductCategoryFacadeInterface;
 use Spryker\Zed\Quote\Business\QuoteFacadeInterface;
@@ -130,6 +132,8 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentAuthorizationCode
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentAuthorizationCodeIssuerInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentCacheInvalidator;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentCacheInvalidatorInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentConstraintExpander;
+use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentConstraintExpanderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentConstraintReader;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentConstraintReaderInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Consent\ConsentConstraintValidator;
@@ -168,10 +172,13 @@ use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\RetainedConsentEven
 use SprykerFeature\Zed\AgenticCommerce\Business\Housekeeping\UnusedClientDeleter;
 use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidator;
 use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidatorInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Principal\CompanyUser\CompanyUserPrincipalResolver;
+use SprykerFeature\Zed\AgenticCommerce\Business\Principal\Customer\CustomerPrincipalResolver;
 use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerMapper;
 use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerMapperInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerReader;
 use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalCustomerReaderInterface;
+use SprykerFeature\Zed\AgenticCommerce\Business\Principal\PrincipalTypeResolverInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContext;
 use SprykerFeature\Zed\AgenticCommerce\Business\Request\RequestConsentContextInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Scope\SupportedScopeReader;
@@ -473,7 +480,7 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
 
     public function createConsentReader(): ConsentReaderInterface
     {
-        return new ConsentReader($this->getRepository(), $this->createConsentConstraintReader());
+        return new ConsentReader($this->getRepository(), $this->createConsentConstraintExpander());
     }
 
     public function createConsentUsageValidator(): ConsentUsageValidatorInterface
@@ -541,6 +548,11 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     public function createConsentConstraintReader(): ConsentConstraintReaderInterface
     {
         return new ConsentConstraintReader($this->getAgenticCommerceConsentConstraintPlugins(), $this->getRepository());
+    }
+
+    public function createConsentConstraintExpander(): ConsentConstraintExpanderInterface
+    {
+        return new ConsentConstraintExpander($this->createConsentConstraintReader(), $this->getAgenticCommerceConsentConstraintPlugins());
     }
 
     public function createOrderGrandTotalLimitConstraint(): ConsentConstraintInterface
@@ -854,7 +866,7 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
         return new RefreshTokenRevoker(
             $this->createRefreshTokenPayloadDecoder(),
             $this->createRefreshTokenIdentifierParser(),
-            $this->getRepository(),
+            $this->createTokenConsentReader(),
             $this->createConsentRevoker(),
             $this->getLogger(),
         );
@@ -1071,5 +1083,31 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     public function getAgenticCommerceOrderPlacementCheckerPlugins(): array
     {
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_ORDER_PLACEMENT_CHECKER);
+    }
+
+    public function createCustomerPrincipalResolver(): PrincipalTypeResolverInterface
+    {
+        return new CustomerPrincipalResolver(
+            $this->getCustomerFacade(),
+            $this->getUtilEncodingService(),
+        );
+    }
+
+    public function createCompanyUserPrincipalResolver(): PrincipalTypeResolverInterface
+    {
+        return new CompanyUserPrincipalResolver(
+            $this->getCompanyUserFacade(),
+            $this->getOauthCompanyUserFacade(),
+        );
+    }
+
+    public function getOauthCompanyUserFacade(): OauthCompanyUserFacadeInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::FACADE_OAUTH_COMPANY_USER);
+    }
+
+    public function getUtilEncodingService(): UtilEncodingServiceInterface
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::SERVICE_UTIL_ENCODING);
     }
 }

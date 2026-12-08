@@ -38,7 +38,7 @@ abstract class AbstractAgenticCommerceGrantType extends AbstractGrant implements
      */
     protected function resolveUserIdentifier(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): string
     {
-        $userIdentifier = $this->tokenConsentReader->findActivePrincipalUserIdentifier($agenticCommerceConsentTransfer);
+        $userIdentifier = $this->tokenConsentReader->findPrincipalIdentifier($agenticCommerceConsentTransfer);
 
         if ($userIdentifier === null) {
             $this->tokenConsentRevoker->revokeConsentOfInactivePrincipal($agenticCommerceConsentTransfer);

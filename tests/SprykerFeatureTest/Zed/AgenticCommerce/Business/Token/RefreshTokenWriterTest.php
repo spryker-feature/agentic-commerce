@@ -62,7 +62,7 @@ class RefreshTokenWriterTest extends Unit
         $this->assertFalse($isSecondRotationPersisted);
         $this->assertSame(
             $firstRotatedRefreshTokenEntity->getIdentifier(),
-            $this->tester->findConsentByUuid($agenticCommerceConsentTransfer->getUuidOrFail())->getRefreshTokenIdentifier(),
+            $this->tester->findConsentRefreshTokenIdentifier($agenticCommerceConsentTransfer->getUuidOrFail()),
         );
     }
 
@@ -81,7 +81,7 @@ class RefreshTokenWriterTest extends Unit
         $this->assertTrue($isPersisted);
         $this->assertSame(
             $refreshTokenEntity->getIdentifier(),
-            $this->tester->findConsentByUuid($agenticCommerceConsentTransfer->getUuidOrFail())->getRefreshTokenIdentifier(),
+            $this->tester->findConsentRefreshTokenIdentifier($agenticCommerceConsentTransfer->getUuidOrFail()),
         );
     }
 

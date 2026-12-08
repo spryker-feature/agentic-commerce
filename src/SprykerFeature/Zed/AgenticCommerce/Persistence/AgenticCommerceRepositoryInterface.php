@@ -40,6 +40,8 @@ interface AgenticCommerceRepositoryInterface
 
     public function findAgenticCommerceConsentByUuid(string $uuid): ?AgenticCommerceConsentTransfer;
 
+    public function findAgenticCommerceConsentRefreshTokenIdentifier(int $idAgenticCommerceConsent): ?string;
+
     /**
      * @return list<string>
      */

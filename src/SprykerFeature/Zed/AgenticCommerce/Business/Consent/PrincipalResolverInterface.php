@@ -22,7 +22,7 @@ interface PrincipalResolverInterface
         CustomerTransfer $customerTransfer
     ): ?AgenticCommercePrincipalTransfer;
 
-    public function buildUserIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string;
+    public function buildPrincipalIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string;
 
     public function hasPrincipalResolver(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): bool;
 

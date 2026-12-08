@@ -17,8 +17,6 @@ class ProtectedResourceDeclarationBuilder implements ProtectedResourceDeclaratio
 {
     protected const string RESOURCE_NAME_PRINCIPAL = 'principal';
 
-    protected const string SCOPE_PRINCIPAL_READ = 'agentic-commerce:principal-read';
-
     public function __construct(protected AgenticCommerceConfig $agenticCommerceConfig)
     {
     }
@@ -43,7 +41,7 @@ class ProtectedResourceDeclarationBuilder implements ProtectedResourceDeclaratio
         return $this->buildProtectedResources(
             static::RESOURCE_NAME_PRINCIPAL,
             $this->agenticCommerceConfig->getResourceUri(),
-            [static::SCOPE_PRINCIPAL_READ],
+            [SharedAgenticCommerceConfig::SCOPE_PRINCIPAL_READ],
         );
     }
 

@@ -9,32 +9,27 @@ declare(strict_types = 1);
 
 namespace SprykerFeature\Zed\AgenticCommerce\Business\Consent;
 
-use Generated\Shared\Transfer\AgenticCommerceConsentCollectionTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConstraintFieldCollectionTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConstraintFieldRequestTransfer;
 
 interface ConsentConstraintReaderInterface
 {
     /**
-     * Returns the stored constraints whose type a plugin declares, oldest first.
-     *
      * @return list<\Generated\Shared\Transfer\AgenticCommerceConsentConstraintTransfer>
      */
     public function getConsentConstraints(string $consentUuid): array;
 
     /**
-     * Returns the stored constraints whose type a plugin declares, oldest first.
-     *
      * @return list<\Generated\Shared\Transfer\AgenticCommerceConsentConstraintTransfer>
      */
     public function getConsentConstraintsByIdConsent(int $idAgenticCommerceConsent): array;
 
     /**
-     * Sets on every consent of the collection its stored constraints whose type a plugin declares, oldest first.
+     * @param list<int> $idAgenticCommerceConsents
+     *
+     * @return array<int, list<\Generated\Shared\Transfer\AgenticCommerceConsentConstraintTransfer>>
      */
-    public function expandConsentCollectionWithConstraints(
-        AgenticCommerceConsentCollectionTransfer $agenticCommerceConsentCollectionTransfer
-    ): AgenticCommerceConsentCollectionTransfer;
+    public function getConsentConstraintsGroupedByIdConsent(array $idAgenticCommerceConsents): array;
 
     public function getConsentConstraintFields(
         AgenticCommerceConstraintFieldRequestTransfer $agenticCommerceConstraintFieldRequestTransfer

@@ -52,9 +52,9 @@ class PrincipalResolver implements PrincipalResolverInterface
         return null;
     }
 
-    public function buildUserIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string
+    public function buildPrincipalIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string
     {
-        return $this->findPrincipalResolverPlugin($agenticCommercePrincipalTransfer)?->buildUserIdentifier($agenticCommercePrincipalTransfer);
+        return $this->findPrincipalResolverPlugin($agenticCommercePrincipalTransfer)?->buildPrincipalIdentifier($agenticCommercePrincipalTransfer);
     }
 
     public function hasPrincipalResolver(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): bool

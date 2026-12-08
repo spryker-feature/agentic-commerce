@@ -64,7 +64,7 @@ class AgenticCommerceRefreshTokenGrantType extends AbstractAgenticCommerceGrantT
             $clientEntity->getIdentifier(),
         );
 
-        if ($agenticCommerceConsentTransfer->getRefreshTokenIdentifier() !== $refreshTokenIdentifier) {
+        if ($this->tokenConsentReader->findCurrentRefreshTokenIdentifier($agenticCommerceConsentTransfer) !== $refreshTokenIdentifier) {
             $this->tokenConsentRevoker->revokeConsentOnRefreshTokenReuse($agenticCommerceConsentTransfer);
 
             throw OAuthServerException::invalidGrant(TokenConsentReader::ERROR_REFRESH_TOKEN_REVOKED);

@@ -166,7 +166,6 @@
         <property name="durationInDays" type="int"/>
         <property name="userIdentifier" type="string"/>
         <property name="authorizationCode" type="string"/>
-        <property name="refreshTokenIdentifier" type="string"/>
         <property name="agenticCommerceClient" type="AgenticCommerceClient"/>
         <property name="constraints" type="AgenticCommerceConsentConstraint[]" singular="constraint"/>
         <property name="clientNameAtConsent" type="string"/>

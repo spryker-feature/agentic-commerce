@@ -17,15 +17,15 @@ class ConsentReader implements ConsentReaderInterface
 {
     public function __construct(
         protected AgenticCommerceRepositoryInterface $agenticCommerceRepository,
-        protected ConsentConstraintReaderInterface $consentConstraintReader
+        protected ConsentConstraintExpanderInterface $consentConstraintExpander
     ) {
     }
 
     public function getAgenticCommerceConsentCollection(
         AgenticCommerceConsentCriteriaTransfer $agenticCommerceConsentCriteriaTransfer
     ): AgenticCommerceConsentCollectionTransfer {
-        return $this->consentConstraintReader->expandConsentCollectionWithConstraints(
-            $this->agenticCommerceRepository->getAgenticCommerceConsentCollection($agenticCommerceConsentCriteriaTransfer),
-        );
+        $agenticCommerceConsentCollectionTransfer = $this->agenticCommerceRepository->getAgenticCommerceConsentCollection($agenticCommerceConsentCriteriaTransfer);
+
+        return $this->consentConstraintExpander->expandConsentCollectionWithConstraints($agenticCommerceConsentCollectionTransfer);
     }
 }

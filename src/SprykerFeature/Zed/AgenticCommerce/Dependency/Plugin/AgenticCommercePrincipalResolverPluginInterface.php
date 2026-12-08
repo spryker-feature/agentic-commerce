@@ -32,7 +32,7 @@ interface AgenticCommercePrincipalResolverPluginInterface
      * - Returns the principals the customer may choose on the consent page; empty when this plugin does not apply to the customer.
      * - The resolver stack is first-applicable: the first plugin in stack order that returns at least one principal supplies all candidates.
      * - Every returned principal has `principalType`, `principalReference`, `displayName` and `customerReference` set.
-     * - Is executed when the consent page lists the principals and again when a consent is created, to check the principal the customer submitted.
+     * - Executed by `AgenticCommerceFacade::getAgenticCommercePrincipalCandidates()` and `AgenticCommerceFacade::createAgenticCommerceConsentCollection()`.
      *
      * @api
      */
@@ -40,20 +40,18 @@ interface AgenticCommercePrincipalResolverPluginInterface
 
     /**
      * Specification:
-     * - Returns the OAuth user identifier storefront tokens carry for this principal, so storefront business logic resolves it unchanged.
-     * - Is called when a consent is created, to refuse a principal without an identifier, on token issue and again on every refresh, so the identifier always reflects the current principal.
-     * - Returns `null` when the principal does not exist or does not belong to `AgenticCommercePrincipalTransfer.customerReference`.
+     * - Returns the identifier, as JSON, that storefront OAuth tokens carry for this principal, so storefront business logic resolves it unchanged.
+     * - Executed by `AgenticCommerceFacade::createAgenticCommerceConsentCollection()`, and on every token issue and token refresh.
+     * - Returns `null` when the principal does not exist, does not belong to `AgenticCommercePrincipalTransfer.customerReference` or is not active.
      *
      * @api
      */
-    public function buildUserIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string;
+    public function buildPrincipalIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string;
 
     /**
      * Specification:
      * - Returns `true` when the principal still exists, still belongs to the customer and is active.
-     * - Is called on token issue, again on every refresh, on an API request whose consent check is not served from the consent cache, and once on every API request that reads the agentic commerce context, whether or not its consent check was served from the cache.
-     * - On `false` during token issue, refresh or the consent check, the consent is revoked with `revokedBy` `system_principal_inactive` and the request is refused.
-     * - On `false` while the agentic commerce context is read, the request gets no context and the consent is not revoked.
+     * - Executed by `AgenticCommerceFacade::validateAgenticCommerceConsentUsage()` and `AgenticCommerceFacade::getAgenticCommercePrincipalCustomer()`.
      *
      * @api
      */

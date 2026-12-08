@@ -43,8 +43,7 @@ class TokenConsentReader implements TokenConsentReaderInterface
 
     public function getUsableConsentByRefreshTokenIdentifier(string $refreshTokenIdentifier, string $clientIdentifier): AgenticCommerceConsentTransfer
     {
-        $consentUuid = $this->refreshTokenIdentifierParser->extractConsentUuid($refreshTokenIdentifier);
-        $agenticCommerceConsentTransfer = $consentUuid === null ? null : $this->agenticCommerceRepository->findAgenticCommerceConsentByUuid($consentUuid);
+        $agenticCommerceConsentTransfer = $this->findConsentByRefreshTokenIdentifier($refreshTokenIdentifier);
 
         if ($agenticCommerceConsentTransfer === null || !$this->isActiveConsentOfClient($agenticCommerceConsentTransfer, $clientIdentifier)) {
             throw OAuthServerException::invalidGrant(static::ERROR_REFRESH_TOKEN_REVOKED);
@@ -55,15 +54,21 @@ class TokenConsentReader implements TokenConsentReaderInterface
         return $agenticCommerceConsentTransfer;
     }
 
-    public function findActivePrincipalUserIdentifier(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): ?string
+    public function findConsentByRefreshTokenIdentifier(string $refreshTokenIdentifier): ?AgenticCommerceConsentTransfer
     {
-        $agenticCommercePrincipalTransfer = $agenticCommerceConsentTransfer->getPrincipalOrFail();
+        $consentUuid = $this->refreshTokenIdentifierParser->extractConsentUuid($refreshTokenIdentifier);
 
-        if (!$this->principalResolver->isPrincipalActive($agenticCommercePrincipalTransfer)) {
-            return null;
-        }
+        return $consentUuid === null ? null : $this->agenticCommerceRepository->findAgenticCommerceConsentByUuid($consentUuid);
+    }
 
-        return $this->principalResolver->buildUserIdentifier($agenticCommercePrincipalTransfer);
+    public function findCurrentRefreshTokenIdentifier(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): ?string
+    {
+        return $this->agenticCommerceRepository->findAgenticCommerceConsentRefreshTokenIdentifier($agenticCommerceConsentTransfer->getIdAgenticCommerceConsentOrFail());
+    }
+
+    public function findPrincipalIdentifier(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): ?string
+    {
+        return $this->principalResolver->buildPrincipalIdentifier($agenticCommerceConsentTransfer->getPrincipalOrFail());
     }
 
     /**

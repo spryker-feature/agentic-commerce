@@ -193,6 +193,15 @@ class AgenticCommerceRepository extends AbstractRepository implements AgenticCom
             ->mapAgenticCommerceConsentEntityToAgenticCommerceConsentTransfer($agenticCommerceConsentEntity, new AgenticCommerceConsentTransfer());
     }
 
+    public function findAgenticCommerceConsentRefreshTokenIdentifier(int $idAgenticCommerceConsent): ?string
+    {
+        return $this->getFactory()
+            ->createAgenticCommerceConsentQuery()
+            ->filterByIdAgenticCommerceConsent($idAgenticCommerceConsent)
+            ->findOne()
+            ?->getRefreshTokenIdentifier();
+    }
+
     /**
      * @module Store
      */

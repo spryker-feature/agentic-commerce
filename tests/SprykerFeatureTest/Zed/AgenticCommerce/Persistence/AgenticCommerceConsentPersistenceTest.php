@@ -341,16 +341,16 @@ class AgenticCommerceConsentPersistenceTest extends Unit
         $this->assertSame([AgenticCommerceHelper::TEST_SCOPE_A], $this->tester->findConsentByUuid($consentTransfer->getUuidOrFail())->getGrantedScopes());
     }
 
-    public function testGivenAStoredRefreshTokenIdentifierWhenTheConsentIsReadThenItCarriesTheIdentifier(): void
+    public function testGivenAStoredRefreshTokenIdentifierWhenItIsReadThenTheStoredIdentifierIsReturned(): void
     {
         // Arrange
         $consentTransfer = $this->tester->haveAgenticCommerceConsent([AgenticCommerceHelper::SEED_REFRESH_TOKEN_IDENTIFIER => static::REFRESH_TOKEN_IDENTIFIER]);
 
         // Act
-        $storedConsentTransfer = (new AgenticCommerceRepository())->findAgenticCommerceConsentByUuid($consentTransfer->getUuidOrFail());
+        $refreshTokenIdentifier = (new AgenticCommerceRepository())->findAgenticCommerceConsentRefreshTokenIdentifier($consentTransfer->getIdAgenticCommerceConsentOrFail());
 
         // Assert
-        $this->assertSame(static::REFRESH_TOKEN_IDENTIFIER, $storedConsentTransfer?->getRefreshTokenIdentifier());
+        $this->assertSame(static::REFRESH_TOKEN_IDENTIFIER, $refreshTokenIdentifier);
     }
 
     public function testGivenANeverUsedConsentWhenLastUsedAtIsUpdatedThenItIsWritten(): void

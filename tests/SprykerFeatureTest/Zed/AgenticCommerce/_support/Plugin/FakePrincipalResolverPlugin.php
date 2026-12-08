@@ -54,8 +54,12 @@ class FakePrincipalResolverPlugin implements AgenticCommercePrincipalResolverPlu
         return $principalCollectionTransfer;
     }
 
-    public function buildUserIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string
+    public function buildPrincipalIdentifier(AgenticCommercePrincipalTransfer $agenticCommercePrincipalTransfer): ?string
     {
+        if (!$this->isActive) {
+            return null;
+        }
+
         return $this->userIdentifiersByPrincipalReference[$agenticCommercePrincipalTransfer->getPrincipalReferenceOrFail()] ?? null;
     }
 

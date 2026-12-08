@@ -14,6 +14,7 @@ use Generated\Shared\Transfer\AgenticCommerceCompanyAdminRevocationRequestTransf
 use Generated\Shared\Transfer\AgenticCommerceCompanyConsentConditionsTransfer;
 use Generated\Shared\Transfer\AgenticCommerceCompanyConsentCriteriaTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentTransfer;
+use Generated\Shared\Transfer\AgenticCommercePrincipalTransfer;
 use Generated\Shared\Transfer\CompanyBusinessUnitTransfer;
 use Generated\Shared\Transfer\CompanyRoleTransfer;
 use Generated\Shared\Transfer\CompanyTransfer;
@@ -38,10 +39,18 @@ class AgenticCommercePrincipalHelper extends Module
 {
     use CustomerDataHelperTrait;
 
-    public function haveCompanyUserForCustomer(CustomerTransfer $customerTransfer, bool $isActive = true): CompanyUserTransfer
-    {
-        $companyTransfer = $this->getCompanyHelper()->haveActiveCompany([CompanyTransfer::STATUS => SpyCompanyTableMap::COL_STATUS_APPROVED]);
-        $companyBusinessUnitTransfer = $this->getCompanyBusinessUnitHelper()->haveCompanyBusinessUnit([
+    /**
+     * @param array<string, mixed> $companySeed
+     * @param array<string, mixed> $companyBusinessUnitSeed
+     */
+    public function haveCompanyUserForCustomer(
+        CustomerTransfer $customerTransfer,
+        bool $isActive = true,
+        array $companySeed = [],
+        array $companyBusinessUnitSeed = []
+    ): CompanyUserTransfer {
+        $companyTransfer = $this->getCompanyHelper()->haveActiveCompany($companySeed + [CompanyTransfer::STATUS => SpyCompanyTableMap::COL_STATUS_APPROVED]);
+        $companyBusinessUnitTransfer = $this->getCompanyBusinessUnitHelper()->haveCompanyBusinessUnit($companyBusinessUnitSeed + [
             CompanyBusinessUnitTransfer::FK_COMPANY => $companyTransfer->getIdCompanyOrFail(),
         ]);
 
@@ -57,6 +66,29 @@ class AgenticCommercePrincipalHelper extends Module
     public function haveCompanyUserWithBusinessUnit(): CompanyUserTransfer
     {
         return $this->haveCompanyUserForCustomer($this->getCustomerDataHelper()->haveCustomer(), true);
+    }
+
+    public function createCustomerPrincipal(CustomerTransfer $customerTransfer): AgenticCommercePrincipalTransfer
+    {
+        return (new AgenticCommercePrincipalTransfer())
+            ->setPrincipalType(AgenticCommerceConfig::PRINCIPAL_TYPE_CUSTOMER)
+            ->setPrincipalReference($customerTransfer->getCustomerReferenceOrFail())
+            ->setCustomerReference($customerTransfer->getCustomerReferenceOrFail());
+    }
+
+    public function createCompanyUserPrincipal(
+        CustomerTransfer $customerTransfer,
+        CompanyUserTransfer $companyUserTransfer
+    ): AgenticCommercePrincipalTransfer {
+        return (new AgenticCommercePrincipalTransfer())
+            ->setPrincipalType(AgenticCommerceConfig::PRINCIPAL_TYPE_COMPANY_USER)
+            ->setPrincipalReference($companyUserTransfer->getUuidOrFail())
+            ->setCustomerReference($customerTransfer->getCustomerReferenceOrFail());
+    }
+
+    public function createCompanyUserPrincipalFor(CompanyUserTransfer $companyUserTransfer): AgenticCommercePrincipalTransfer
+    {
+        return $this->createCompanyUserPrincipal($companyUserTransfer->getCustomerOrFail(), $companyUserTransfer);
     }
 
     /**
