@@ -101,6 +101,12 @@ class AgenticCommerceAccessTokenEntity implements AccessTokenEntityInterface
         $privateKeyContents = $this->privateKey->getKeyContents();
         /** @var non-empty-string $unusedVerificationKey */
         $unusedVerificationKey = static::UNUSED_VERIFICATION_KEY;
+        /** @var non-empty-string $issuer */
+        $issuer = $this->issuer;
+        /** @var non-empty-string $audience */
+        $audience = $this->audience;
+        /** @var non-empty-string $subject */
+        $subject = (string)$this->getUserIdentifier();
 
         $configuration = Configuration::forAsymmetricSigner(
             new Sha256(),
@@ -110,13 +116,13 @@ class AgenticCommerceAccessTokenEntity implements AccessTokenEntityInterface
         $issuedAt = $this->issuedAt ?? new DateTimeImmutable();
 
         $tokenBuilder = $configuration->builder()
-            ->issuedBy($this->issuer)
-            ->permittedFor($this->audience)
+            ->issuedBy($issuer)
+            ->permittedFor($audience)
             ->identifiedBy($this->getIdentifier())
             ->issuedAt($issuedAt)
             ->canOnlyBeUsedAfter($issuedAt)
             ->expiresAt($this->getExpiryDateTime())
-            ->relatedTo((string)$this->getUserIdentifier())
+            ->relatedTo($subject)
             ->withClaim(AgenticCommerceConfig::CLAIM_CLIENT_ID, $this->getClient()->getIdentifier())
             ->withClaim(AgenticCommerceConfig::CLAIM_SCOPES, $this->getScopeIdentifiers())
             ->withClaim(AgenticCommerceConfig::CLAIM_STORE, $this->storeName)

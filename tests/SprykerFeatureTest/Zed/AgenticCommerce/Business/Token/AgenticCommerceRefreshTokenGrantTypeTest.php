@@ -13,11 +13,13 @@ use Codeception\Test\Unit;
 use Generated\Shared\Transfer\AgenticCommerceConsentTransfer;
 use GuzzleHttp\Psr7\Response;
 use GuzzleHttp\Psr7\ServerRequest;
-use Lcobucci\JWT\Configuration;
+use Lcobucci\JWT\Encoding\JoseEncoder;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
+use Lcobucci\JWT\Token\Parser;
 use Lcobucci\JWT\Token\Plain;
 use Lcobucci\JWT\Validation\Constraint\SignedWith;
+use Lcobucci\JWT\Validation\Validator;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\CryptTrait;
 use League\OAuth2\Server\Exception\OAuthServerException;
@@ -478,7 +480,7 @@ class AgenticCommerceRefreshTokenGrantTypeTest extends Unit
 
     protected function parseAccessToken(string $accessToken): Plain
     {
-        $token = Configuration::forUnsecuredSigner()->parser()->parse($accessToken);
+        $token = (new Parser(new JoseEncoder()))->parse($accessToken);
         $this->assertInstanceOf(Plain::class, $token);
 
         return $token;
@@ -486,7 +488,7 @@ class AgenticCommerceRefreshTokenGrantTypeTest extends Unit
 
     protected function isSignedWith(Plain $accessToken, string $publicKey): bool
     {
-        return Configuration::forUnsecuredSigner()->validator()->validate(
+        return (new Validator())->validate(
             $accessToken,
             new SignedWith(new Sha256(), InMemory::plainText($publicKey)),
         );

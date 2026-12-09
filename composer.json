@@ -4,8 +4,8 @@
     "description": "AgenticCommerce module",
     "license": "proprietary",
     "require": {
-        "lcobucci/clock": "^2.0.0 || ^3.0.0",
-        "lcobucci/jwt": "^4.0.0",
+        "lcobucci/clock": "^3.0.0",
+        "lcobucci/jwt": "^4.3.0 || ^5.6.2",
         "php": ">=8.3",
         "psr/http-client": "^1.0.0",
         "psr/http-message": "^1.0.0 || ^2.0.0",
