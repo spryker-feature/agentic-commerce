@@ -192,8 +192,9 @@ class AgenticCommercePrincipalHelper extends Module
     public function makeCompanyOfNotApproved(CompanyUserTransfer $companyUserTransfer): void
     {
         SpyCompanyQuery::create()
-            ->filterByIdCompany($companyUserTransfer->getFkCompanyOrFail())
-            ->update(['Status' => SpyCompanyTableMap::COL_STATUS_PENDING]);
+            ->requireOneByIdCompany($companyUserTransfer->getFkCompanyOrFail())
+            ->setStatus(SpyCompanyTableMap::COL_STATUS_PENDING)
+            ->save();
     }
 
     protected function registerManageCompanyAgenticCommercePermission(): PermissionTransfer
