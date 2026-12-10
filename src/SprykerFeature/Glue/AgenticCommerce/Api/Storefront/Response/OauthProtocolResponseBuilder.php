@@ -63,6 +63,10 @@ class OauthProtocolResponseBuilder implements OauthProtocolResponseBuilderInterf
 
     protected const string HEADER_RETRY_AFTER = 'Retry-After';
 
+    protected const string HEADER_WWW_AUTHENTICATE = 'WWW-Authenticate';
+
+    protected const string ERROR_DESCRIPTION_CLIENT_AUTHENTICATION_FAILED = 'Client authentication failed: the token endpoint accepts only public clients (token_endpoint_auth_method none), which send client_id in the request body and no Authorization header.';
+
     protected const string ERROR_DESCRIPTION_SERVER_ERROR = 'The request could not be processed.';
 
     protected const array NO_STORE_HEADERS = ['Cache-Control' => 'no-store', 'Pragma' => 'no-cache'];
@@ -127,6 +131,15 @@ class OauthProtocolResponseBuilder implements OauthProtocolResponseBuilderInterf
         };
 
         return new JsonResponse($errorResponse, $status, static::NO_STORE_HEADERS);
+    }
+
+    public function createClientAuthenticationFailedResponse(string $authenticationScheme): Response
+    {
+        $response = $this->createErrorResponse(SharedAgenticCommerceConfig::ERROR_INVALID_CLIENT, static::ERROR_DESCRIPTION_CLIENT_AUTHENTICATION_FAILED);
+        $response->setStatusCode(Response::HTTP_UNAUTHORIZED);
+        $response->headers->set(static::HEADER_WWW_AUTHENTICATE, $authenticationScheme);
+
+        return $response;
     }
 
     public function createServerErrorResponse(): Response

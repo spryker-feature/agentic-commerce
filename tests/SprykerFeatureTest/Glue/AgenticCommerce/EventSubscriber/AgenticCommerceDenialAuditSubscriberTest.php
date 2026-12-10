@@ -19,8 +19,8 @@ use SprykerFeature\Glue\AgenticCommerce\EventSubscriber\AgenticCommerceDenialAud
 use SprykerFeature\Glue\AgenticCommerce\EventSubscriber\AgenticCommerceMcpToolScopeSubscriber;
 use SprykerFeature\Glue\AgenticCommerce\Logger\AgenticCommerceDenialAuditLogger;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAccessDeniedHandler;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUser;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAuthenticationChallengeBuilder;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentity;
 use SprykerFeature\Service\AgenticCommerce\AgenticCommerceServiceInterface;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeatureTest\Glue\AgenticCommerce\AgenticCommerceGlueTester;
@@ -73,10 +73,10 @@ class AgenticCommerceDenialAuditSubscriberTest extends Unit
     {
         // Arrange
         $request = Request::create(static::MCP_PATH);
-        $agenticCommerceApiUser = $this->createAgenticCommerceApiUser();
+        $agenticCommerceDelegatedIdentity = $this->createAgenticCommerceDelegatedIdentity();
         $accessDeniedException = new AccessDeniedException();
         $accessDeniedException->setAttributes([static::ROLE_SCOPE_CART_WRITE]);
-        $response = $this->createAccessDeniedHandler($agenticCommerceApiUser)->handle($request, $accessDeniedException);
+        $response = $this->createAccessDeniedHandler($agenticCommerceDelegatedIdentity)->handle($request, $accessDeniedException);
         $loggerMock = $this->createMock(LoggerInterface::class);
 
         // Assert
@@ -91,7 +91,7 @@ class AgenticCommerceDenialAuditSubscriberTest extends Unit
         ));
 
         // Act
-        $this->createSubscriber($loggerMock, $agenticCommerceApiUser)->onKernelResponse($this->createResponseEvent($request, $response));
+        $this->createSubscriber($loggerMock, $agenticCommerceDelegatedIdentity)->onKernelResponse($this->createResponseEvent($request, $response));
     }
 
     public function testGivenAnInvalidTokenDenialWithoutAuthenticatedUserWhenTheResponseIsSentThenThePathIsLoggedWithoutAClient(): void
@@ -123,7 +123,7 @@ class AgenticCommerceDenialAuditSubscriberTest extends Unit
             Request::METHOD_POST,
             content: (string)json_encode(['method' => 'tools/call', 'params' => ['name' => static::MCP_TOOL_CART_ADD]]),
         );
-        $agenticCommerceApiUser = $this->createAgenticCommerceApiUser();
+        $agenticCommerceDelegatedIdentity = $this->createAgenticCommerceDelegatedIdentity();
 
         $this->refuseMcpToolCall($request);
         $loggerMock = $this->createMock(LoggerInterface::class);
@@ -134,7 +134,7 @@ class AgenticCommerceDenialAuditSubscriberTest extends Unit
         ));
 
         // Act
-        $this->createSubscriber($loggerMock, $agenticCommerceApiUser)->onKernelResponse(
+        $this->createSubscriber($loggerMock, $agenticCommerceDelegatedIdentity)->onKernelResponse(
             $this->createResponseEvent($request, new JsonResponse([], Response::HTTP_FORBIDDEN)),
         );
     }
@@ -148,7 +148,7 @@ class AgenticCommerceDenialAuditSubscriberTest extends Unit
         $loggerMock->expects($this->never())->method('info');
 
         // Act
-        $this->createSubscriber($loggerMock, $this->createAgenticCommerceApiUser())->onKernelResponse(
+        $this->createSubscriber($loggerMock, $this->createAgenticCommerceDelegatedIdentity())->onKernelResponse(
             $this->createResponseEvent(Request::create(static::MCP_PATH), new JsonResponse([], Response::HTTP_OK)),
         );
     }
@@ -233,7 +233,7 @@ class AgenticCommerceDenialAuditSubscriberTest extends Unit
         return new ResponseEvent($this->createMock(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, $response);
     }
 
-    protected function createAgenticCommerceApiUser(): AgenticCommerceApiUser
+    protected function createAgenticCommerceDelegatedIdentity(): AgenticCommerceDelegatedIdentity
     {
         $agenticCommerceAccessTokenTransfer = (new AgenticCommerceAccessTokenTransfer())
             ->setClientId(static::CLIENT_ID)
@@ -243,9 +243,10 @@ class AgenticCommerceDenialAuditSubscriberTest extends Unit
             ->setScopes(['catalog:read']);
         $agenticCommerceConsentTransfer = (new AgenticCommerceConsentTransfer())->setUuid(static::CONSENT_UUID);
 
-        return new AgenticCommerceApiUser(
+        return new AgenticCommerceDelegatedIdentity(
             $agenticCommerceAccessTokenTransfer,
             $agenticCommerceConsentTransfer,
+            ['catalog:read'],
             ['ROLE_AGENTIC_COMMERCE'],
             SharedAgenticCommerceConfig::RESOURCE_NAME_MCP,
             static::CUSTOMER_REFERENCE,

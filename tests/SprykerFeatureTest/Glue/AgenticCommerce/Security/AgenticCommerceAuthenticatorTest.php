@@ -17,15 +17,16 @@ use Generated\Shared\Transfer\AgenticCommerceConsentUsageRequestTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentUsageResponseTransfer;
 use Generated\Shared\Transfer\StoreTransfer;
 use PHPUnit\Framework\MockObject\MockObject;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Spryker\Client\Store\StoreClientInterface;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUser;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAuthenticationChallengeBuilder;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAuthenticationEntryPoint;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAuthenticator;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceBearerTokenExtractor;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentity;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommercePathMatcher;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceProtectedResourceResolver;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceScopeRoleMapper;
@@ -54,7 +55,7 @@ class AgenticCommerceAuthenticatorTest extends Unit
 
     protected const string PROTECTED_RESOURCE_METADATA_URL = self::ISSUER . '/.well-known/oauth-protected-resource/agentic-commerce';
 
-    protected const string PROTECTED_PATH = '/agentic-commerce/principal';
+    protected const string PROTECTED_PATH = '/agentic-commerce/principals';
 
     protected const string PRINCIPAL_RESOURCE_URI = 'https://glue-storefront.shop.test/agentic-commerce';
 
@@ -144,11 +145,11 @@ class AgenticCommerceAuthenticatorTest extends Unit
         $this->mockConsentUsage(true, SharedAgenticCommerceConfig::PRINCIPAL_TYPE_CUSTOMER);
 
         // Act
-        $agenticCommerceApiUser = $this->createAuthenticator()->authenticate($request)->getUser();
+        $agenticCommerceDelegatedIdentity = $this->createAuthenticator()->authenticate($request)->getUser();
 
         // Assert
-        $this->assertInstanceOf(AgenticCommerceApiUser::class, $agenticCommerceApiUser);
-        $this->assertSame('mcp', $agenticCommerceApiUser->getResourceName());
+        $this->assertInstanceOf(AgenticCommerceDelegatedIdentity::class, $agenticCommerceDelegatedIdentity);
+        $this->assertSame('mcp', $agenticCommerceDelegatedIdentity->getResourceName());
     }
 
     public function testGivenATokenForAnotherDeclaredResourceWhenAuthenticatingThenAuthenticationFailsBeforeTheConsentIsChecked(): void
@@ -213,12 +214,12 @@ class AgenticCommerceAuthenticatorTest extends Unit
         $this->mockConsentUsage(true, SharedAgenticCommerceConfig::PRINCIPAL_TYPE_COMPANY_USER);
 
         // Act
-        $agenticCommerceApiUser = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
+        $agenticCommerceDelegatedIdentity = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
 
         // Assert
         $this->assertEqualsCanonicalizing(
             ['ROLE_AGENTIC_COMMERCE', 'ROLE_SCOPE_AGENTIC__COMMERCE_PRINCIPAL__READ', 'ROLE_CUSTOMER', 'ROLE_COMPANY_USER', 'ROLE_USER'],
-            $agenticCommerceApiUser->getRoles(),
+            $agenticCommerceDelegatedIdentity->getRoles(),
         );
     }
 
@@ -230,10 +231,24 @@ class AgenticCommerceAuthenticatorTest extends Unit
             ->willReturn($this->createConsentUsageResponse(true, SharedAgenticCommerceConfig::PRINCIPAL_TYPE_CUSTOMER, []));
 
         // Act
-        $agenticCommerceApiUser = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
+        $agenticCommerceDelegatedIdentity = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
 
         // Assert
-        $this->assertEqualsCanonicalizing(['ROLE_AGENTIC_COMMERCE', 'ROLE_CUSTOMER', 'ROLE_USER'], $agenticCommerceApiUser->getRoles());
+        $this->assertEqualsCanonicalizing(['ROLE_AGENTIC_COMMERCE', 'ROLE_CUSTOMER', 'ROLE_USER'], $agenticCommerceDelegatedIdentity->getRoles());
+    }
+
+    public function testGivenATokenScopeTheConsentNoLongerGrantsWhenAuthenticatingThenTheEffectiveScopesLeaveItOut(): void
+    {
+        // Arrange
+        $this->mockValidToken();
+        $this->agenticCommerceClientMock->method('validateAgenticCommerceConsentUsage')
+            ->willReturn($this->createConsentUsageResponse(true, SharedAgenticCommerceConfig::PRINCIPAL_TYPE_CUSTOMER, [static::SCOPE]));
+
+        // Act
+        $agenticCommerceDelegatedIdentity = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
+
+        // Assert
+        $this->assertSame([static::SCOPE], $agenticCommerceDelegatedIdentity->getEffectiveScopes());
     }
 
     public function testGivenAValidTokenCarryingAConsentClientCustomerAndStoreWhenAuthenticatingThenTheConsentUsageIsValidatedForExactlyThoseValues(): void
@@ -263,10 +278,10 @@ class AgenticCommerceAuthenticatorTest extends Unit
         $request->headers->set('Authorization', 'bearer ' . static::ACCESS_TOKEN);
 
         // Act
-        $agenticCommerceApiUser = $this->createAuthenticator()->authenticate($request)->getUser();
+        $agenticCommerceDelegatedIdentity = $this->createAuthenticator()->authenticate($request)->getUser();
 
         // Assert
-        $this->assertInstanceOf(AgenticCommerceApiUser::class, $agenticCommerceApiUser);
+        $this->assertInstanceOf(AgenticCommerceDelegatedIdentity::class, $agenticCommerceDelegatedIdentity);
     }
 
     public function testGivenATokenTheAccessTokenValidationRejectsWhenAuthenticatingThenAuthenticationFails(): void
@@ -331,6 +346,26 @@ class AgenticCommerceAuthenticatorTest extends Unit
 
         // Act
         $this->createAuthenticator()->authenticate(Request::create(static::PROTECTED_PATH));
+    }
+
+    public function testGivenNoAccessTokenOnAPathUnderNoProtectedResourceWhenAuthenticatingThenItFailsAndLogsNothing(): void
+    {
+        // Arrange
+        $loggerMock = $this->createMock(LoggerInterface::class);
+        $loggerMock->expects($this->never())->method('error');
+        $agenticCommerceConfigMock = $this->createMock(AgenticCommerceConfig::class);
+        $agenticCommerceConfigMock->method('isConfigured')->willReturn(true);
+        $agenticCommerceProtectedResourceResolver = new AgenticCommerceProtectedResourceResolver(
+            $this->createMock(AgenticCommerceServiceInterface::class),
+            $loggerMock,
+            $agenticCommerceConfigMock,
+        );
+
+        // Assert
+        $this->expectException(AuthenticationException::class);
+
+        // Act
+        $this->createAuthenticator(static::STORE_NAME, $agenticCommerceProtectedResourceResolver)->authenticate(Request::create('/agentic-commerce/tools/get_cart'));
     }
 
     public function testGivenABasicAuthorizationHeaderWhenAuthenticatingThenAuthenticationFails(): void
@@ -435,22 +470,22 @@ class AgenticCommerceAuthenticatorTest extends Unit
             ->willReturn($this->createConsentUsageResponse(true, SharedAgenticCommerceConfig::PRINCIPAL_TYPE_CUSTOMER, [static::SCOPE, 'cart:read']));
 
         // Act
-        $agenticCommerceApiUser = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
+        $agenticCommerceDelegatedIdentity = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
 
         // Assert
-        $this->assertContains('ROLE_SCOPE_AGENTIC__COMMERCE_PRINCIPAL__READ', $agenticCommerceApiUser->getRoles());
-        $this->assertNotContains('ROLE_SCOPE_CART_READ', $agenticCommerceApiUser->getRoles());
+        $this->assertContains('ROLE_SCOPE_AGENTIC__COMMERCE_PRINCIPAL__READ', $agenticCommerceDelegatedIdentity->getRoles());
+        $this->assertNotContains('ROLE_SCOPE_CART_READ', $agenticCommerceDelegatedIdentity->getRoles());
     }
 
-    public function testGivenAnAuthenticatedDelegatedUserWhenAuthenticationSucceedsThenTheClientHoldsTheConsentUuid(): void
+    public function testGivenAnAuthenticatedDelegatedIdentityWhenAuthenticationSucceedsThenTheClientHoldsTheConsentUuid(): void
     {
         // Arrange
         $this->mockValidToken();
         $this->mockConsentUsage(true, SharedAgenticCommerceConfig::PRINCIPAL_TYPE_CUSTOMER);
         $authenticator = $this->createAuthenticator();
-        $agenticCommerceApiUser = $authenticator->authenticate($this->createRequest())->getUser();
+        $agenticCommerceDelegatedIdentity = $authenticator->authenticate($this->createRequest())->getUser();
         $tokenMock = $this->createMock(TokenInterface::class);
-        $tokenMock->method('getUser')->willReturn($agenticCommerceApiUser);
+        $tokenMock->method('getUser')->willReturn($agenticCommerceDelegatedIdentity);
 
         // Assert
         $this->agenticCommerceClientMock->expects($this->once())->method('setAuthenticatedConsentUuid')->with(static::CONSENT_UUID);
@@ -487,10 +522,10 @@ class AgenticCommerceAuthenticatorTest extends Unit
         $this->agenticCommerceClientMock->expects($this->never())->method('saveAgenticCommerceConsentUsageToCache');
 
         // Act
-        $agenticCommerceApiUser = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
+        $agenticCommerceDelegatedIdentity = $this->createAuthenticator()->authenticate($this->createRequest())->getUser();
 
         // Assert
-        $this->assertContains('ROLE_SCOPE_AGENTIC__COMMERCE_PRINCIPAL__READ', $agenticCommerceApiUser->getRoles());
+        $this->assertContains('ROLE_SCOPE_AGENTIC__COMMERCE_PRINCIPAL__READ', $agenticCommerceDelegatedIdentity->getRoles());
     }
 
     public function testGivenNoCachedUsageWhenZedFindsTheConsentUsableThenTheUsageIsCachedForTheTokensStore(): void
@@ -642,8 +677,10 @@ class AgenticCommerceAuthenticatorTest extends Unit
         return $request;
     }
 
-    protected function createAuthenticator(string $currentStoreName = self::STORE_NAME): AgenticCommerceAuthenticator
-    {
+    protected function createAuthenticator(
+        string $currentStoreName = self::STORE_NAME,
+        ?AgenticCommerceProtectedResourceResolver $agenticCommerceProtectedResourceResolver = null
+    ): AgenticCommerceAuthenticator {
         $storeClientMock = $this->createMock(StoreClientInterface::class);
         $storeClientMock->method('getCurrentStore')->willReturn((new StoreTransfer())->setName($currentStoreName));
 
@@ -652,7 +689,7 @@ class AgenticCommerceAuthenticatorTest extends Unit
         return new AgenticCommerceAuthenticator(
             $this->agenticCommerceClientMock,
             $storeClientMock,
-            new AgenticCommerceProtectedResourceResolver($this->agenticCommerceService, new NullLogger(), new AgenticCommerceConfig()),
+            $agenticCommerceProtectedResourceResolver ?? new AgenticCommerceProtectedResourceResolver($this->agenticCommerceService, new NullLogger(), new AgenticCommerceConfig()),
             $agenticCommerceAuthenticationChallengeBuilder,
             new AgenticCommerceScopeRoleMapper($this->agenticCommerceService),
             new AgenticCommerceBearerTokenExtractor(),

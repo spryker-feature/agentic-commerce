@@ -37,9 +37,11 @@ x-glue-suite: &glueSuite
             - \SprykerTest\Zed\Permission\Helper\PermissionHelper
             - \SprykerTest\Shared\CompanyUser\Helper\CompanyUserHelper
             - \SprykerFeatureTest\Shared\AgenticCommerce\Helper\AgenticCommerceHelper
+            - \SprykerFeatureTest\Zed\AgenticCommerce\Helper\AgenticCommercePrincipalHelper
             - \SprykerTest\Client\Testify\Helper\ClientHelper
             - \SprykerFeatureTest\Client\AgenticCommerce\Helper\AgenticCommerceClientTokenHelper
             - \SprykerFeatureTest\Client\AgenticCommerce\Helper\AgenticCommerceAuthenticatedConsentHelper
+            - \SprykerFeatureTest\Glue\AgenticCommerce\Helper\AgenticCommerceGlueSecurityHelper
 
 suites:
     GlueApi:
@@ -51,9 +53,6 @@ suites:
     GlueEventSubscriber:
         <<: *glueSuite
         path: EventSubscriber
-    GlueLogger:
-        <<: *glueSuite
-        path: Logger
     GluePlugin:
         <<: *glueSuite
         path: Plugin

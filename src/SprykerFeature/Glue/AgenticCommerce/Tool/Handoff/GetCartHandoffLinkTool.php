@@ -26,7 +26,7 @@ class GetCartHandoffLinkTool implements ToolInterface
 {
     public const string NAME = 'get_cart_handoff_link';
 
-    public const string ARGUMENT_CART_UUID = 'cart_uuid';
+    public const string ARGUMENT_CART_UUID = 'cartUuid';
 
     public const string KEY_URL = 'url';
 

@@ -1,0 +1,285 @@
+resource:
+    name: AgenticCommerceTool
+    shortName: agentic-commerce-tools
+    description: 'Tools of the AgenticCommerce feature for an assistant that acts for a customer or company user with a delegated access token. Each operation is an MCP tool on /mcp and is callable only there: the route of the operation is under no protected resource, so a direct call gets 401 from the firewall, and the operations are not in the OpenAPI document. A token gets a tool only when it holds the scope of the tool.'
+    provider: SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Provider\AgenticCommerceToolStorefrontProvider
+    paginationEnabled: false
+
+    operations:
+        - type: Get
+          name: searchAgenticCommerceProducts
+          uriTemplate: '/agentic-commerce/tools/search-products'
+          security: "is_granted('ROLE_SCOPE_CATALOG_READ')"
+          extraProperties:
+              agenticCommerce: true
+          openapi: false
+          normalizationContext:
+              gen_id: false
+          mcp:
+              name: search_products
+              title: 'Search products'
+              description: 'Searches the catalog of the store of the token for a full-text query and returns up to `limit` abstract products (1 to 20, default 10) with their name, SKU and price. Needs the catalog:read scope.'
+              annotations:
+                  readOnlyHint: true
+                  idempotentHint: true
+                  openWorldHint: false
+          openapiContext:
+              summary: 'Searches the catalog for a full-text query'
+              parameters:
+                  - name: 'query'
+                    in: 'query'
+                    required: false
+                    description: 'Full-text search query.'
+                    schema:
+                        type: string
+                    example: 'camera'
+                  - name: 'limit'
+                    in: 'query'
+                    required: false
+                    description: 'Number of products to return, 1 to 20. Default 10.'
+                    schema:
+                        type: integer
+                    example: 10
+              responses:
+                  401:
+                      description: 'Every direct call of this route: the tool is callable only through /mcp, so the firewall accepts no access token here.'
+
+        - type: Get
+          name: getAgenticCommerceProduct
+          uriTemplate: '/agentic-commerce/tools/get-product'
+          security: "is_granted('ROLE_SCOPE_CATALOG_READ')"
+          extraProperties:
+              agenticCommerce: true
+          openapi: false
+          normalizationContext:
+              gen_id: false
+          mcp:
+              name: get_product
+              title: 'Get product'
+              description: 'Returns one abstract product by its SKU, with its prices and availability in the store of the token. Needs the catalog:read scope.'
+              annotations:
+                  readOnlyHint: true
+                  idempotentHint: true
+                  openWorldHint: false
+          openapiContext:
+              summary: 'Returns one abstract product with prices and availability'
+              parameters:
+                  - name: 'sku'
+                    in: 'query'
+                    required: true
+                    description: 'SKU of the abstract product.'
+                    schema:
+                        type: string
+                    example: '001'
+              responses:
+                  401:
+                      description: 'Every direct call of this route: the tool is callable only through /mcp, so the firewall accepts no access token here.'
+
+        - type: Get
+          name: getAgenticCommerceCompanyContext
+          uriTemplate: '/agentic-commerce/tools/get-company-context'
+          security: "is_granted('ROLE_SCOPE_COMPANY_READ')"
+          extraProperties:
+              agenticCommerce: true
+          openapi: false
+          normalizationContext:
+              gen_id: false
+          mcp:
+              name: get_company_context
+              title: 'Get company context'
+              description: 'Returns the company, the business unit and the business unit addresses of the company user the token acts for. Needs the company:read scope.'
+              annotations:
+                  readOnlyHint: true
+                  idempotentHint: true
+                  openWorldHint: false
+          openapiContext:
+              summary: 'Returns the company context of the company user'
+              responses:
+                  401:
+                      description: 'Every direct call of this route: the tool is callable only through /mcp, so the firewall accepts no access token here.'
+
+        - type: Get
+          name: getAgenticCommerceCart
+          uriTemplate: '/agentic-commerce/tools/get-cart'
+          security: "is_granted('ROLE_SCOPE_CART_READ')"
+          extraProperties:
+              agenticCommerce: true
+          openapi: false
+          normalizationContext:
+              gen_id: false
+          mcp:
+              name: get_cart
+              title: 'Get cart'
+              description: 'Returns one cart of the principal with its lines and its etag, or all carts of the principal when cartUuid is not given. Needs the cart:read scope.'
+              annotations:
+                  readOnlyHint: true
+                  idempotentHint: true
+                  openWorldHint: false
+          openapiContext:
+              summary: 'Returns a cart of the principal, or all of its carts'
+              parameters:
+                  - name: 'cartUuid'
+                    in: 'query'
+                    required: false
+                    description: 'Uuid of the cart. Without it, the tool returns all carts of the principal.'
+                    schema:
+                        type: string
+                    example: '8d3c7f0e-2b1a-4c5d-9e6f-0a1b2c3d4e5f'
+              responses:
+                  401:
+                      description: 'Every direct call of this route: the tool is callable only through /mcp, so the firewall accepts no access token here.'
+
+        - type: Get
+          name: getAgenticCommerceOrder
+          uriTemplate: '/agentic-commerce/tools/get-order'
+          security: "is_granted('ROLE_SCOPE_ORDER_READ')"
+          extraProperties:
+              agenticCommerce: true
+          openapi: false
+          normalizationContext:
+              gen_id: false
+          mcp:
+              name: get_order
+              title: 'Get order'
+              description: 'Returns one order of the principal by its order reference, with its lines and totals. Needs the order:read scope.'
+              annotations:
+                  readOnlyHint: true
+                  idempotentHint: true
+                  openWorldHint: false
+          openapiContext:
+              summary: 'Returns one order of the principal'
+              parameters:
+                  - name: 'orderReference'
+                    in: 'query'
+                    required: true
+                    description: 'Reference of the order.'
+                    schema:
+                        type: string
+                    example: 'DE--1'
+              responses:
+                  401:
+                      description: 'Every direct call of this route: the tool is callable only through /mcp, so the firewall accepts no access token here.'
+
+        - type: Get
+          name: getAgenticCommerceCartHandoffLink
+          uriTemplate: '/agentic-commerce/tools/get-cart-handoff-link'
+          security: "is_granted('ROLE_SCOPE_CART_WRITE')"
+          extraProperties:
+              agenticCommerce: true
+          openapi: false
+          normalizationContext:
+              gen_id: false
+          mcp:
+              name: get_cart_handoff_link
+              title: 'Get cart handoff link'
+              description: 'Creates a short-lived link that opens the cart in the shop, where the customer or company user checks out. Returns the url and when it expires. Needs the cart:write scope.'
+              annotations:
+                  readOnlyHint: false
+                  destructiveHint: false
+                  idempotentHint: false
+                  openWorldHint: false
+          openapiContext:
+              summary: 'Creates a link that opens the cart in the shop'
+              parameters:
+                  - name: 'cartUuid'
+                    in: 'query'
+                    required: true
+                    description: 'Uuid of the cart.'
+                    schema:
+                        type: string
+                    example: '8d3c7f0e-2b1a-4c5d-9e6f-0a1b2c3d4e5f'
+              responses:
+                  401:
+                      description: 'Every direct call of this route: the tool is callable only through /mcp, so the firewall accepts no access token here.'
+
+        - type: Get
+          name: updateAgenticCommerceCart
+          uriTemplate: '/agentic-commerce/tools/update-cart'
+          security: "is_granted('ROLE_SCOPE_CART_WRITE')"
+          extraProperties:
+              agenticCommerce: true
+          openapi: false
+          normalizationContext:
+              gen_id: false
+          mcp:
+              name: update_cart
+              title: 'Update cart'
+              description: 'Adds products to a cart of the principal, removes products from it, or both, and returns the new cart with its new etag. Read the cart with get_cart first and pass the etag get_cart returned: a cart that changed since then is not changed, and the result holds the current cart. Pass items as a list of objects like {"sku": "<concrete product SKU>", "quantity": 2}. Pass removeSkus as a list of SKUs whose lines leave the cart. Needs the cart:write scope.'
+              annotations:
+                  readOnlyHint: false
+                  destructiveHint: true
+                  idempotentHint: false
+                  openWorldHint: false
+          openapiContext:
+              summary: 'Adds products to a cart and removes products from it'
+              parameters:
+                  - name: 'cartUuid'
+                    in: 'query'
+                    required: true
+                    description: 'Uuid of the cart.'
+                    schema:
+                        type: string
+                    example: '8d3c7f0e-2b1a-4c5d-9e6f-0a1b2c3d4e5f'
+                  - name: 'etag'
+                    in: 'query'
+                    required: true
+                    description: 'The etag that get_cart returned for this cart.'
+                    schema:
+                        type: string
+                    example: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'
+                  - name: 'items'
+                    in: 'query'
+                    required: false
+                    description: 'Products to add, as a list of objects with the keys sku (string) and quantity (positive integer). The quantities of one SKU add up.'
+                    schema:
+                        type: array
+                    example: [{ sku: '001_25904006', quantity: 2 }]
+                  - name: 'removeSkus'
+                    in: 'query'
+                    required: false
+                    description: 'SKUs of the products whose lines leave the cart.'
+                    schema:
+                        type: array
+                    example: ['001_25904006']
+              responses:
+                  401:
+                      description: 'Every direct call of this route: the tool is callable only through /mcp, so the firewall accepts no access token here.'
+
+    properties:
+        tool:
+            type: string
+            writable: false
+            readable: true
+            identifier: true
+            description: 'Name of the tool that answered.'
+            openapiContext:
+                example: 'get_cart'
+        status:
+            type: integer
+            writable: false
+            readable: true
+            description: 'HTTP status of the result: 200 on success, 400 for an invalid argument, 404 when the principal has no such product, cart or order, 412 when update_cart finds the cart changed since its etag or busy (read it again with get_cart and retry), 422 when the tool refuses the call, for example because the consent is no longer active. Any other status comes from the storefront call the tool made.'
+            openapiContext:
+                example: 200
+        ok:
+            type: boolean
+            writable: false
+            readable: true
+            description: 'Whether the tool succeeded.'
+            openapiContext:
+                example: true
+        data:
+            type: array
+            writable: false
+            readable: true
+            description: 'Result of the tool, shaped to the fields an assistant needs. When ok is false it holds the errors of the storefront call (status and detail), for update_cart the current cart with its etag, or nothing.'
+            openapiContext:
+                example: { sku: '001', name: 'Canon IXUS 160' }
+        error:
+            type: string
+            nullable: true
+            writable: false
+            readable: true
+            description: 'Code of the refusal or error when ok is false.'
+            openapiContext:
+                example: 'Pass "items" to add or "removeSkus" to remove.'

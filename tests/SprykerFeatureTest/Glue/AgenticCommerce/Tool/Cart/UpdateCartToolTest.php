@@ -67,7 +67,7 @@ class UpdateCartToolTest extends Unit
         $tool = $this->createUpdateCartTool($this->createRecordingInvoker());
 
         // Act
-        $result = $tool->execute([UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID, UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(), UpdateCartTool::ARGUMENT_ITEMS => $items]);
+        $result = $tool->execute([UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID, UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(), UpdateCartTool::ARGUMENT_ITEMS => $items]);
 
         // Assert
         $this->assertFalse($result->getOk());
@@ -84,7 +84,10 @@ class UpdateCartToolTest extends Unit
             'more entries than the cap' => [array_fill(0, (new AgenticCommerceConfig())->getUpdateCartMaxItems() + 1, ['sku' => 'A', 'quantity' => 1])],
             'an entry without a sku' => [[['quantity' => 1]]],
             'an entry with quantity 0' => [[['sku' => 'A', 'quantity' => 0]]],
-            'an entry with a string quantity' => [[['sku' => 'A', 'quantity' => '1']]],
+            'an entry with a quantity that is not a number' => [[['sku' => 'A', 'quantity' => 'one']]],
+            'an entry with a negative quantity' => [[['sku' => 'A', 'quantity' => '-1']]],
+            'an entry with a decimal quantity' => [[['sku' => 'A', 'quantity' => '1.5']]],
+            'an entry with a quantity of zero as a string' => [[['sku' => 'A', 'quantity' => '0']]],
             'an entry with a sku that could change the path' => [[['sku' => '../A', 'quantity' => 1]]],
             'a valid entry followed by an invalid one' => [[['sku' => 'A', 'quantity' => 1], ['sku' => 'B']]],
             'quantities of one sku above the cap' => [
@@ -104,8 +107,27 @@ class UpdateCartToolTest extends Unit
         // Act
         $result = $tool->execute([
             UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID,
-            UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(),
+            UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(),
             UpdateCartTool::ARGUMENT_ITEMS => [['sku' => 'A', 'quantity' => 2], ['sku' => 'A', 'quantity' => 3]],
+        ]);
+
+        // Assert
+        $this->assertTrue($result->getOk());
+        $writes = array_values(array_filter($this->invocations, static fn (array $invocation): bool => $invocation[0] !== Request::METHOD_GET));
+        $this->assertCount(1, $writes);
+        $this->assertSame(['sku' => 'A', 'quantity' => 5], $writes[0][2]['data']['attributes']);
+    }
+
+    public function testGivenQuantitiesAsStringsOfDigitsAsTheMcpEndpointPassesThemWhenUpdatingTheCartThenOneWriteAddsTheSummedQuantity(): void
+    {
+        // Arrange
+        $tool = $this->createUpdateCartTool($this->createRecordingInvoker());
+
+        // Act
+        $result = $tool->execute([
+            UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID,
+            UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(),
+            UpdateCartTool::ARGUMENT_ITEMS => [['sku' => 'A', 'quantity' => '2'], ['sku' => 'A', 'quantity' => '3']],
         ]);
 
         // Assert
@@ -121,7 +143,7 @@ class UpdateCartToolTest extends Unit
         $tool = $this->createUpdateCartTool($this->createRecordingInvoker());
 
         // Act
-        $result = $tool->execute([UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID, UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(), UpdateCartTool::ARGUMENT_REMOVE_SKUS => ['UNKNOWN']]);
+        $result = $tool->execute([UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID, UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(), UpdateCartTool::ARGUMENT_REMOVE_SKUS => ['UNKNOWN']]);
 
         // Assert
         $this->assertFalse($result->getOk());
@@ -137,7 +159,7 @@ class UpdateCartToolTest extends Unit
         // Act
         $result = $tool->execute([
             UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID,
-            UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(),
+            UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(),
             UpdateCartTool::ARGUMENT_ITEMS => [['sku' => 'A', 'quantity' => 1], ['sku' => 'B', 'quantity' => 1]],
         ]);
 
@@ -148,7 +170,7 @@ class UpdateCartToolTest extends Unit
         $this->assertSame(['sku' => 'A', 'quantity' => 1], $result->getData()['included'][0]['attributes']);
     }
 
-    public function testGivenNoIfMatchWhenUpdatingTheCartThenItAnswers400AndCallsNothing(): void
+    public function testGivenNoEtagWhenUpdatingTheCartThenItAnswers400AndCallsNothing(): void
     {
         // Arrange
         $tool = $this->createUpdateCartTool($this->createRecordingInvoker());
@@ -169,7 +191,7 @@ class UpdateCartToolTest extends Unit
         $removeSkus = array_map(static fn (int $index): string => 'SKU-' . $index, range(0, (new AgenticCommerceConfig())->getUpdateCartMaxItems()));
 
         // Act
-        $result = $tool->execute([UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID, UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(), UpdateCartTool::ARGUMENT_REMOVE_SKUS => $removeSkus]);
+        $result = $tool->execute([UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID, UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(), UpdateCartTool::ARGUMENT_REMOVE_SKUS => $removeSkus]);
 
         // Assert
         $this->assertSame(Response::HTTP_BAD_REQUEST, $result->getStatus());
@@ -184,7 +206,7 @@ class UpdateCartToolTest extends Unit
         // Act
         $result = $tool->execute([
             UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID,
-            UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(),
+            UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(),
             UpdateCartTool::ARGUMENT_ITEMS => [['sku' => 'A', 'quantity' => 1]],
         ]);
 
@@ -194,13 +216,13 @@ class UpdateCartToolTest extends Unit
         $this->assertSame([], $this->invocations);
     }
 
-    public function testGivenTwoWritesWithTheSameIfMatchWhenBothRunThenTheFirstSucceedsAndTheSecondAnswers412AndWritesNothing(): void
+    public function testGivenTwoWritesWithTheSameEtagWhenBothRunThenTheFirstSucceedsAndTheSecondAnswers412AndWritesNothing(): void
     {
         // Arrange
         $tool = $this->createUpdateCartTool($this->createRecordingInvoker());
         $arguments = [
             UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID,
-            UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(),
+            UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(),
             UpdateCartTool::ARGUMENT_ITEMS => [['sku' => 'A', 'quantity' => 1]],
         ];
 
@@ -226,7 +248,7 @@ class UpdateCartToolTest extends Unit
         // Act
         $result = $tool->execute([
             UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID,
-            UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(),
+            UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(),
             UpdateCartTool::ARGUMENT_ITEMS => [['sku' => 'A', 'quantity' => 1]],
         ]);
 
@@ -244,7 +266,7 @@ class UpdateCartToolTest extends Unit
         // Act
         $tool->execute([
             UpdateCartTool::ARGUMENT_CART_UUID => static::CART_UUID,
-            UpdateCartTool::ARGUMENT_IF_MATCH => $this->getEmptyCartVersion(),
+            UpdateCartTool::ARGUMENT_ETAG => $this->getEmptyCartVersion(),
             UpdateCartTool::ARGUMENT_ITEMS => [['sku' => 'A', 'quantity' => 1]],
         ]);
 

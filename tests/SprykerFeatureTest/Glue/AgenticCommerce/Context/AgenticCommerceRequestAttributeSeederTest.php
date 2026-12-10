@@ -21,6 +21,7 @@ use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceContextReaderInte
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceRequestAttributeSeeder;
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceRequestAttributeSeederInterface;
 use SprykerFeature\Glue\AgenticCommerce\Exception\AgenticCommerceContextMissingException;
+use SprykerFeatureTest\Glue\AgenticCommerce\AgenticCommerceGlueTester;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
@@ -40,6 +41,8 @@ class AgenticCommerceRequestAttributeSeederTest extends Unit
 {
     protected const string FIREWALL_NAME = 'agentic_commerce';
 
+    protected AgenticCommerceGlueTester $tester;
+
     public function testGivenADelegatedCompanyUserContextWhenSeedingASubRequestThenTheStorefrontPrincipalAttributesAreSet(): void
     {
         // Arrange
@@ -48,7 +51,7 @@ class AgenticCommerceRequestAttributeSeederTest extends Unit
         $mainRequest = Request::create('/agentic-commerce/contract-probe');
         $mainRequest->attributes->set(RequestAttribute::STORE_TRANSFER, (new StoreTransfer())->setName('DE'));
         $mainRequest->attributes->set(RequestAttribute::LOCALE, 'de_DE');
-        $seeder = $this->createSeeder($this->createContext($customerTransfer), $mainRequest, userIdentifier: '{"customer_reference":"DE--1","id_customer":1,"id_company_user":"company-user-1"}');
+        $seeder = $this->createSeeder($this->tester->createContext(customer: $customerTransfer), $mainRequest, userIdentifier: '{"customer_reference":"DE--1","id_customer":1,"id_company_user":"company-user-1"}');
         $subRequest = Request::create('/carts');
 
         // Act
@@ -67,7 +70,7 @@ class AgenticCommerceRequestAttributeSeederTest extends Unit
     public function testGivenTheContextCustomerWhenSeedingASubRequestThenTheCustomerTransferOnTheRequestIsACopy(): void
     {
         // Arrange
-        $contextTransfer = $this->createContext();
+        $contextTransfer = $this->tester->createContext();
         $seeder = $this->createSeeder($contextTransfer, Request::create('/agentic-commerce/contract-probe'));
         $subRequest = Request::create('/carts');
 
@@ -121,11 +124,5 @@ class AgenticCommerceRequestAttributeSeederTest extends Unit
         $requestStack->push($mainRequest);
 
         return new AgenticCommerceRequestAttributeSeeder($contextReaderMock, $tokenStorage, $requestStack);
-    }
-
-    protected function createContext(?CustomerTransfer $customerTransfer = null): AgenticCommerceContextTransfer
-    {
-        return (new AgenticCommerceContextTransfer())
-            ->setCustomer($customerTransfer ?? (new CustomerTransfer())->setCustomerReference('DE--1')->setIdCustomer(1));
     }
 }

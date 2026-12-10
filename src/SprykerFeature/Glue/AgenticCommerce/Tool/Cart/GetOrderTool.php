@@ -24,7 +24,7 @@ class GetOrderTool implements ToolInterface
 {
     public const string NAME = 'get_order';
 
-    public const string ARGUMENT_ORDER_REFERENCE = 'order_reference';
+    public const string ARGUMENT_ORDER_REFERENCE = 'orderReference';
 
     protected const string PATH_ORDER = '/orders/%s';
 
@@ -45,7 +45,7 @@ class GetOrderTool implements ToolInterface
 
     public function getScope(): string
     {
-        return AgenticCommerceConfig::SCOPE_CART_READ;
+        return AgenticCommerceConfig::SCOPE_ORDER_READ;
     }
 
     /**

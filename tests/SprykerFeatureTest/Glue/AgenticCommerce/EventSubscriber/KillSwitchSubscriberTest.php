@@ -70,7 +70,7 @@ class KillSwitchSubscriberTest extends Unit
     public function blockedWhileDisabledDataProvider(): array
     {
         return [
-            'protected resource' => ['GET', '/agentic-commerce/principal', true],
+            'protected resource' => ['GET', '/agentic-commerce/principals', true],
             'marked operation' => ['POST', '/carts/cart-1/quote-approvals', true],
             'token' => ['POST', '/oauth/token', false],
             'register' => ['POST', '/oauth/register', false],
@@ -196,7 +196,7 @@ class KillSwitchSubscriberTest extends Unit
         $clientMock = $this->createMock(AgenticCommerceClientInterface::class);
         $clientMock->method('isAgenticCommerceEnabledStrict')->willThrowException(new AgenticCommerceStorageUnavailableException());
         $clientMock->method('isAgenticCommerceEnabled')->willReturn(true);
-        $event = $this->createRequestEvent(Request::create('/agentic-commerce/principal', Request::METHOD_GET));
+        $event = $this->createRequestEvent(Request::create('/agentic-commerce/principals', Request::METHOD_GET));
 
         // Act
         $this->createSubscriberWithClient($clientMock, isDelegatedResource: true)->onKernelRequest($event);

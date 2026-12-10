@@ -44,18 +44,9 @@ class GetMcpToolScopesTest extends Unit
             'get_company_context' => AgenticCommerceConfig::SCOPE_COMPANY_READ,
             'search_products' => AgenticCommerceConfig::SCOPE_CATALOG_READ,
             'get_product' => AgenticCommerceConfig::SCOPE_CATALOG_READ,
-            'list_orders' => AgenticCommerceConfig::SCOPE_CART_READ,
-            'get_order' => AgenticCommerceConfig::SCOPE_CART_READ,
-            'reorder' => AgenticCommerceConfig::SCOPE_CART_WRITE,
-            'list_shopping_lists' => AgenticCommerceConfig::SCOPE_CART_READ,
-            'add_shopping_list_to_cart' => AgenticCommerceConfig::SCOPE_CART_WRITE,
+            'get_order' => AgenticCommerceConfig::SCOPE_ORDER_READ,
             'get_cart' => AgenticCommerceConfig::SCOPE_CART_READ,
             'update_cart' => AgenticCommerceConfig::SCOPE_CART_WRITE,
-            'get_checkout_options' => AgenticCommerceConfig::SCOPE_ORDER_PLACE,
-            'place_order' => AgenticCommerceConfig::SCOPE_ORDER_PLACE,
-            'request_approval' => AgenticCommerceConfig::SCOPE_CART_WRITE,
-            'get_approval_status' => AgenticCommerceConfig::SCOPE_CART_READ,
-            'create_quote_request' => AgenticCommerceConfig::SCOPE_CART_WRITE,
             'get_cart_handoff_link' => AgenticCommerceConfig::SCOPE_CART_WRITE,
             'health-check' => '',
         ], $toolScopes);
@@ -70,6 +61,7 @@ class GetMcpToolScopesTest extends Unit
             AgenticCommerceConfig::SCOPE_COMPANY_READ,
             AgenticCommerceConfig::SCOPE_CART_READ,
             AgenticCommerceConfig::SCOPE_CART_WRITE,
+            AgenticCommerceConfig::SCOPE_ORDER_READ,
             AgenticCommerceConfig::SCOPE_ORDER_PLACE,
         ];
 

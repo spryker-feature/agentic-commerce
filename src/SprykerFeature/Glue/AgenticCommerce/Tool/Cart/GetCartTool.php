@@ -24,7 +24,7 @@ class GetCartTool implements ToolInterface
 {
     public const string NAME = 'get_cart';
 
-    public const string ARGUMENT_CART_UUID = 'cart_uuid';
+    public const string ARGUMENT_CART_UUID = 'cartUuid';
 
     protected const string PATH_CARTS = '/carts';
 

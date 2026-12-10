@@ -16,8 +16,8 @@ use Spryker\Shared\ZedRequest\Client\Exception\InvalidZedResponseException;
 use Spryker\Shared\ZedRequest\Client\Exception\RequestException;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Response\OauthProtocolResponseBuilderInterface;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
 use SprykerFeature\Service\AgenticCommerce\AgenticCommerceServiceInterface;
 use Symfony\Component\HttpFoundation\Response;
 

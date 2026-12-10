@@ -1,0 +1,87 @@
+namespace: SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi
+
+paths:
+    tests: .
+    data: ../../../../_data
+    support: _support
+    output: ../../../../_output
+
+coverage:
+    enabled: true
+    remote: false
+    include:
+        - ../../../../../src/*
+
+suites:
+    # Full-layer integration on the host lane over SQLite (see the Integration-lane section of
+    # src/Spryker/ApiPlatform/tests/README.md). Own actor because this suite enables DB fixture
+    # modules a shared actor name would clobber. No ApiLoginHelper: it binds a stub OauthClient,
+    # and these tests need the real one.
+    StorefrontApiIntegration:
+        path: Integration
+        actor: AgenticCommerceApiIntegrationTester
+        modules:
+            enabled:
+                # First: its _before() wires the plugin stacks before ApiPlatformHelper boots the kernel once for the suite.
+                - \SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper\AgenticCommerceMcpHelper
+                - \SprykerTest\ApiPlatform\Helper\StorefrontApiIntegrationHelper:
+                      environmentModule: '\PyzTest\Shared\Testify\Helper\Environment'
+                      projectNamespaces: ['Pyz']
+                - \SprykerTest\ApiPlatform\Helper\OauthKeyContentsHelper
+                - \SprykerTest\Client\StorageDatabase\Helper\SqliteStorageHelper
+                # The search backend has no host-lane equivalent: the search tool's query runs up to the adapter, which answers it.
+                - \SprykerTest\Client\Search\Helper\SearchResponseStubHelper
+                # Empties the storage clients' read buffers and the company role repository's role cache around every test:
+                # company user ids repeat once a test's transaction is rolled back, so the next test would read stale roles.
+                - \SprykerTest\Shared\Testify\Helper\StorageCacheHelper
+                # isMailFacadeMockEnabled off: the helper's mock is registered under the bare `FACADE_MAIL` key, so
+                # CompanyMailConnector, which uses the same key, would resolve Customer's bridge and fail on the
+                # return type. The real mail path runs instead and MailCaptureHelper catches what it sends.
+                - \SprykerTest\Shared\Customer\Helper\CustomerDataHelper:
+                      isMailFacadeMockEnabled: false
+                - \SprykerTest\Zed\Mail\Helper\MailCaptureHelper
+                - \SprykerTest\Shared\Quote\Helper\PersistentQuoteHelper
+                - \SprykerTest\Shared\Store\Helper\StoreDataHelper
+                - \SprykerTest\Zed\Company\Helper\CompanyHelper
+                - \SprykerTest\Zed\CompanyBusinessUnit\Helper\CompanyBusinessUnitHelper
+                - \SprykerTest\Shared\CompanyUser\Helper\CompanyUserHelper
+                - \SprykerFeatureTest\Shared\AgenticCommerce\Helper\AgenticCommerceHelper
+                - \SprykerFeatureTest\Client\AgenticCommerce\Helper\AgenticCommerceClientTokenHelper
+                # Clears the process-wide authenticated consent before and after every test, so no delegated consent leaks into the next one.
+                - \SprykerFeatureTest\Client\AgenticCommerce\Helper\AgenticCommerceAuthenticatedConsentHelper
+                - \SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper\DelegatedAccessFlowHelper
+                - \SprykerFeatureTest\Glue\AgenticCommerce\Helper\AgenticCommerceContextHelper
+                - \SprykerFeatureTest\Glue\AgenticCommerce\Helper\AgenticCommerceCheckoutHelper
+                - \SprykerTest\Zed\CompanyRole\Helper\CompanyRoleHelper
+                - \SprykerTest\Zed\CompanyUnitAddress\Helper\CompanyUnitAddressDataHelper
+                - \SprykerTest\Shared\Product\Helper\ProductDataHelper
+                - \SprykerTest\Shared\Stock\Helper\StockDataHelper
+                - \SprykerTest\Shared\PriceProduct\Helper\PriceProductDataHelper
+                - \SprykerTest\Shared\Shipment\Helper\ShipmentCarrierDataHelper
+                - \SprykerTest\Shared\Shipment\Helper\ShipmentMethodDataHelper
+                - \SprykerTest\Shared\Payment\Helper\PaymentDataHelper
+                - \SprykerTest\Shared\Sales\Helper\SalesDataHelper
+                - \SprykerTest\Zed\Oms\Helper\OmsHelper
+                - \SprykerTest\Zed\Oms\Helper\OmsTriggerLockHelper
+                - \SprykerTest\Zed\QuoteCheckoutConnector\Helper\QuoteCheckoutLockHelper
+                - \SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper\AgenticCommerceCheckoutDataHelper
+                - \SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper\AgenticCommerceCatalogDataHelper
+                # After StorefrontApiIntegrationHelper: replaces its in-process Zed transport with one that runs the backend gateway plugins.
+                - \SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper\InProcessBackendGatewayHelper
+                # The host lane has no Redis: the delegated access state and the rate limit counters live in memory, fresh per test.
+                - \SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper\InMemoryRedisHelper
+                - \SprykerFeatureTest\Glue\AgenticCommerce\StorefrontApi\Helper\DelegatedConsentCacheHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiRequestHelper
+                - \SprykerTest\ApiPlatform\Helper\ApiPlatformHelper:
+                      mode: 'project'
+                      apiType: 'Storefront'
+                      bootOnce: true
+                      reuseApplicationContainer: true
+                      # The suite project does not register the feature bundle, its CORS bundle, the delegated access firewall
+                      # or the CORS rule; a project that installs the feature does.
+                      bundles:
+                          - SprykerFeature\Glue\AgenticCommerce\AgenticCommerceBundle
+                          - Nelmio\CorsBundle\NelmioCorsBundle
+                      packages:
+                          - ../../../../_data/GlueStorefront/packages/security.php
+                          - ../../../../_data/GlueStorefront/packages/nelmio_cors.php

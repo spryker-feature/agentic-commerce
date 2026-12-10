@@ -38,7 +38,7 @@ class AgenticCommerceGlueRestPluginStackOptOutSubscriberTest extends Unit
      */
     protected const string ATTRIBUTE_SKIP_GLUE_REST_PLUGIN_STACKS = '_skip_glue_rest_plugin_stacks';
 
-    protected const string PROTECTED_PATH = '/agentic-commerce/principal';
+    protected const string PROTECTED_PATH = '/agentic-commerce/principals';
 
     protected const string STOREFRONT_FIREWALL_NAME = 'main';
 

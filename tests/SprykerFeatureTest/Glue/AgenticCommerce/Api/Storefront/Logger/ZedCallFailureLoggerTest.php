@@ -7,14 +7,14 @@
 
 declare(strict_types = 1);
 
-namespace SprykerFeatureTest\Glue\AgenticCommerce\Logger;
+namespace SprykerFeatureTest\Glue\AgenticCommerce\Api\Storefront\Logger;
 
 use Codeception\Test\Unit;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 use Spryker\Shared\ErrorHandler\ErrorLoggerInterface;
 use Spryker\Shared\ZedRequest\Client\Exception\InvalidZedResponseException;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use Throwable;
 
 /**
@@ -23,6 +23,8 @@ use Throwable;
  * @group SprykerFeatureTest
  * @group Glue
  * @group AgenticCommerce
+ * @group Api
+ * @group Storefront
  * @group Logger
  * @group ZedCallFailureLoggerTest
  * Add your own group annotations below this line
@@ -46,7 +48,7 @@ class ZedCallFailureLoggerTest extends Unit
         $invalidZedResponseException = new InvalidZedResponseException('Invalid JSON', $this->createZedResponse(), static::ZED_URL, static::REQUEST_ID);
 
         // Act
-        (new ZedCallFailureLogger($errorLoggerMock))->log($invalidZedResponseException);
+        $this->createZedCallFailureLogger($errorLoggerMock)->log($invalidZedResponseException);
 
         // Assert
         $this->assertCount(1, $loggedExceptions);
@@ -70,5 +72,13 @@ class ZedCallFailureLoggerTest extends Unit
         $responseMock->method('getBody')->willReturn($streamMock);
 
         return $responseMock;
+    }
+
+    protected function createZedCallFailureLogger(ErrorLoggerInterface $errorLogger): ZedCallFailureLogger
+    {
+        $zedCallFailureLogger = $this->createPartialMock(ZedCallFailureLogger::class, ['getErrorLogger']);
+        $zedCallFailureLogger->method('getErrorLogger')->willReturn($errorLogger);
+
+        return $zedCallFailureLogger;
     }
 }

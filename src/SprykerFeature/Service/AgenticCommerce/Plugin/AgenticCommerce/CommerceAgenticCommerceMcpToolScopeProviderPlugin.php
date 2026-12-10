@@ -19,7 +19,7 @@ class CommerceAgenticCommerceMcpToolScopeProviderPlugin extends AbstractPlugin i
 
     /**
      * {@inheritDoc}
-     * - Declares the scope of the commerce tools: catalog tools need `catalog:read`, the company tool `company:read`, read tools `cart:read`, cart and quote tools `cart:write`, checkout tools `order:place`.
+     * - Declares the scope of the commerce tools: catalog tools need `catalog:read`, the company tool `company:read`, the cart read tool `cart:read`, the order read tool `order:read`, the cart write and hand-off tools `cart:write`.
      * - Declares `health-check`, which the MCP server ships itself, without a scope.
      *
      * @api
@@ -32,18 +32,9 @@ class CommerceAgenticCommerceMcpToolScopeProviderPlugin extends AbstractPlugin i
             'get_company_context' => SharedAgenticCommerceConfig::SCOPE_COMPANY_READ,
             'search_products' => SharedAgenticCommerceConfig::SCOPE_CATALOG_READ,
             'get_product' => SharedAgenticCommerceConfig::SCOPE_CATALOG_READ,
-            'list_orders' => SharedAgenticCommerceConfig::SCOPE_CART_READ,
-            'get_order' => SharedAgenticCommerceConfig::SCOPE_CART_READ,
-            'reorder' => SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
-            'list_shopping_lists' => SharedAgenticCommerceConfig::SCOPE_CART_READ,
-            'add_shopping_list_to_cart' => SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
+            'get_order' => SharedAgenticCommerceConfig::SCOPE_ORDER_READ,
             'get_cart' => SharedAgenticCommerceConfig::SCOPE_CART_READ,
             'update_cart' => SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
-            'get_checkout_options' => SharedAgenticCommerceConfig::SCOPE_ORDER_PLACE,
-            'place_order' => SharedAgenticCommerceConfig::SCOPE_ORDER_PLACE,
-            'request_approval' => SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
-            'get_approval_status' => SharedAgenticCommerceConfig::SCOPE_CART_READ,
-            'create_quote_request' => SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
             'get_cart_handoff_link' => SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
             'health-check' => static::NO_SCOPE,
         ];

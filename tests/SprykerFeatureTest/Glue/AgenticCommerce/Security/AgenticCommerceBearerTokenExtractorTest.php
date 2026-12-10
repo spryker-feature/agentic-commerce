@@ -35,7 +35,7 @@ class AgenticCommerceBearerTokenExtractorTest extends Unit
         ?string $expectedToken
     ): void {
         // Arrange
-        $request = Request::create('/agentic-commerce/principal');
+        $request = Request::create('/agentic-commerce/principals');
 
         if ($authorizationHeader !== null) {
             $request->headers->set('Authorization', $authorizationHeader);

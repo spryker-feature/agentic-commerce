@@ -48,7 +48,7 @@ class AgenticCommerceSecurityExceptionSubscriberTest extends Unit
 
     protected const string PROTECTED_RESOURCE_METADATA_URL = self::ISSUER . '/.well-known/oauth-protected-resource/agentic-commerce';
 
-    protected const string PROTECTED_PATH = '/agentic-commerce/principal';
+    protected const string PROTECTED_PATH = '/agentic-commerce/principals';
 
     protected const string STOREFRONT_FIREWALL_NAME = 'main';
 

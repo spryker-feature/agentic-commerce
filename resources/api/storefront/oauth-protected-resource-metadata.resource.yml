@@ -1,0 +1,32 @@
+resource:
+    name: OauthProtectedResourceMetadata
+    shortName: oauth-protected-resource-metadata
+    description: 'Protected resource metadata (RFC 9728, OAuth 2.0 Protected Resource Metadata) of the delegated access resource, as plain JSON.'
+    provider: SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Provider\OauthProtectedResourceMetadataStorefrontProvider
+    paginationEnabled: false
+
+    operations:
+        - type: Get
+          uriTemplate: '/.well-known/oauth-protected-resource/{resourcePath}'
+          deserialize: false
+          requirements:
+              resourcePath: '.+'
+          normalizationContext:
+              gen_id: false
+          openapiContext:
+              summary: 'Returns the protected resource metadata of the delegated access resource'
+              responses:
+                  200:
+                      description: 'The RFC 9728 document.'
+                  404:
+                      description: 'No protected resource under this path, or delegated access is not configured.'
+
+    properties:
+        resourcePath:
+            type: string
+            writable: false
+            readable: true
+            identifier: true
+            description: 'Path of the resource URI without its leading slash (RFC 9728 section 3.1).'
+            openapiContext:
+                example: 'mcp'

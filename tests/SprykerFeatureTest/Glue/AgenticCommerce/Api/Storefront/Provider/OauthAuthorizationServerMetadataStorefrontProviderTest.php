@@ -17,9 +17,9 @@ use Spryker\Shared\ErrorHandler\ErrorLoggerInterface;
 use Spryker\Shared\ZedRequest\Client\Exception\RequestException;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Provider\OauthAuthorizationServerMetadataStorefrontProvider;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Response\OauthProtocolResponseBuilder;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
 use SprykerFeature\Service\AgenticCommerce\AgenticCommerceServiceInterface;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -122,7 +122,7 @@ class OauthAuthorizationServerMetadataStorefrontProviderTest extends Unit
             new OauthProtocolResponseBuilder(),
             $this->createConfiguredMock(AgenticCommerceConfig::class, ['isConfigured' => true]),
             $agenticCommerceClient,
-            new ZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
+            $this->createZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
         );
     }
 
@@ -132,5 +132,13 @@ class OauthAuthorizationServerMetadataStorefrontProviderTest extends Unit
     protected function decodeDocument(Response $response): array
     {
         return json_decode((string)$response->getContent(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    protected function createZedCallFailureLogger(ErrorLoggerInterface $errorLogger): ZedCallFailureLogger
+    {
+        $zedCallFailureLogger = $this->createPartialMock(ZedCallFailureLogger::class, ['getErrorLogger']);
+        $zedCallFailureLogger->method('getErrorLogger')->willReturn($errorLogger);
+
+        return $zedCallFailureLogger;
     }
 }

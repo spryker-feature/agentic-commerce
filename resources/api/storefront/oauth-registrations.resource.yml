@@ -1,0 +1,56 @@
+resource:
+    name: OauthRegister
+    shortName: oauth-registrations
+    description: 'OAuth 2.0 client registration endpoint (RFC 7591, OAuth 2.0 Dynamic Client Registration Protocol) of delegated access. Takes a JSON object and answers plain JSON, not JSON:API; answers 404 unless dynamic client registration is switched on.'
+    processor: SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Processor\OauthRegisterStorefrontProcessor
+    paginationEnabled: false
+
+    operations:
+        - type: Post
+          uriTemplate: '/oauth/register'
+          deserialize: false
+          read: false
+          inputFormats:
+              json: ['application/json']
+          normalizationContext:
+              gen_id: false
+          openapiContext:
+              summary: 'Registers a public client for delegated access'
+              requestBody:
+                  content:
+                      application/json:
+                          schema:
+                              type: object
+                              required: [redirect_uris]
+                              properties:
+                                  redirect_uris: { type: array, items: { type: string } }
+                                  client_name: { type: string }
+                                  token_endpoint_auth_method: { type: string, enum: [none] }
+                                  grant_types:
+                                      {
+                                          type: array,
+                                          items: { type: string, enum: [authorization_code, refresh_token] },
+                                      }
+                                  response_types: { type: array, items: { type: string, enum: [code] } }
+                                  scope: { type: string }
+                                  client_uri: { type: string }
+                                  logo_uri: { type: string }
+                                  software_id: { type: string }
+                                  software_version: { type: string }
+              responses:
+                  201:
+                      description: 'The client is registered; the body is the client information response (RFC 7591 section 3.2.1) without a client secret.'
+                  400:
+                      description: 'RFC 7591 section 3.2.2 error: invalid_redirect_uri or invalid_client_metadata. Also the answer to a body that is not a JSON object, not sent as application/json or larger than the client metadata limit.'
+                  404:
+                      description: 'Delegated access is not configured or dynamic client registration is switched off.'
+
+    properties:
+        clientId:
+            type: string
+            writable: false
+            readable: true
+            identifier: true
+            description: 'Documentation only; the processor answers with the RFC 7591 body itself.'
+            openapiContext:
+                example: 'https://assistant.example/oauth/client.json'

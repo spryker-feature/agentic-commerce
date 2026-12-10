@@ -42,7 +42,7 @@ class AgenticCommerceStoreApplicationPluginTest extends Unit
 
     protected const string DEFAULT_STORE_NAME = 'DE';
 
-    protected const string PROTECTED_PATH = '/agentic-commerce/principal';
+    protected const string PROTECTED_PATH = '/agentic-commerce/principals';
 
     protected const string STOREFRONT_PATH = '/carts';
 

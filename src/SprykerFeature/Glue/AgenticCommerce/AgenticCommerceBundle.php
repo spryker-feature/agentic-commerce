@@ -11,12 +11,16 @@ namespace SprykerFeature\Glue\AgenticCommerce;
 
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceFactory as AgenticCommerceClientFactory;
 use SprykerFeature\Client\AgenticCommerce\Redis\AgenticCommerceRedisWrapperInterface;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceContextReader;
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceContextReaderInterface;
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceRequestAttributeSeeder;
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceRequestAttributeSeederInterface;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentityReader;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentityReaderInterface;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceRequestMatcher;
+use SprykerFeature\Glue\AgenticCommerce\Tool\ToolReader;
+use SprykerFeature\Glue\AgenticCommerce\Tool\ToolReaderInterface;
 use SprykerFeature\Shared\AgenticCommerce\Request\RequestClientDataMapper;
 use SprykerFeature\Shared\AgenticCommerce\Request\RequestClientDataMapperInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -51,10 +55,12 @@ class AgenticCommerceBundle extends AbstractBundle
         $services->load(static::NAMESPACE_PREFIX . 'Context\\', __DIR__ . '/Context/')->public();
         $services->alias(AgenticCommerceContextReaderInterface::class, AgenticCommerceContextReader::class)->public();
         $services->alias(AgenticCommerceRequestAttributeSeederInterface::class, AgenticCommerceRequestAttributeSeeder::class)->public();
+        $services->alias(AgenticCommerceDelegatedIdentityReaderInterface::class, AgenticCommerceDelegatedIdentityReader::class);
+        $services->alias(ToolReaderInterface::class, ToolReader::class);
 
         $services->set(AgenticCommerceRequestMatcher::class)
             ->arg('$resourceMetadataCollectionFactory', new Reference(static::SERVICE_RESOURCE_METADATA_COLLECTION_FACTORY));
-        $services->set(ZedCallFailureLogger::class)->arg('$errorLogger', null);
+        $services->set(ZedCallFailureLogger::class);
 
         $services->set(AgenticCommerceClientFactory::class);
         $services->set(AgenticCommerceRedisWrapperInterface::class)

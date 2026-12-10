@@ -18,10 +18,10 @@ use Spryker\Shared\ErrorHandler\ErrorLoggerInterface;
 use Spryker\Shared\ZedRequest\Client\Exception\RequestException;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Processor\OauthRevokeStorefrontProcessor;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Request\RequestMediaTypeChecker;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Response\OauthProtocolResponseBuilder;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
 use SprykerFeature\Shared\AgenticCommerce\Request\RequestClientDataMapper;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -212,9 +212,17 @@ class OauthRevokeStorefrontProcessorTest extends Unit
             $agenticCommerceClient,
             new OauthProtocolResponseBuilder(),
             $this->createConfiguredMock(AgenticCommerceConfig::class, ['isConfigured' => true]),
-            new ZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
+            $this->createZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
             new RequestMediaTypeChecker(),
             new RequestClientDataMapper(),
         );
+    }
+
+    protected function createZedCallFailureLogger(ErrorLoggerInterface $errorLogger): ZedCallFailureLogger
+    {
+        $zedCallFailureLogger = $this->createPartialMock(ZedCallFailureLogger::class, ['getErrorLogger']);
+        $zedCallFailureLogger->method('getErrorLogger')->willReturn($errorLogger);
+
+        return $zedCallFailureLogger;
     }
 }

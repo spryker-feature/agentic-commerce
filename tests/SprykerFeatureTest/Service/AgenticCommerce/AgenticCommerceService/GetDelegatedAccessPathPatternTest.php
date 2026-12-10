@@ -57,7 +57,7 @@ class GetDelegatedAccessPathPatternTest extends Unit
             'protected resource metadata' => ['/.well-known/oauth-protected-resource/mcp', true],
             'declared resource root' => ['/mcp', true],
             'below a declared resource' => ['/mcp/tools', true],
-            'principal resource' => ['/agentic-commerce/principal', true],
+            'principal resource' => ['/agentic-commerce/principals', true],
             'name sharing a declared prefix' => ['/mcpx', false],
             'declared prefix below a store prefix' => ['/DE/mcp', false],
             'storefront resource' => ['/carts', false],
@@ -89,6 +89,6 @@ class GetDelegatedAccessPathPatternTest extends Unit
 
         // Assert
         $this->assertSame(1, preg_match('{' . $pathPattern . '}i', '/oauth/token'));
-        $this->assertSame(0, preg_match('{' . $pathPattern . '}i', '/agentic-commerce/principal'));
+        $this->assertSame(0, preg_match('{' . $pathPattern . '}i', '/agentic-commerce/principals'));
     }
 }

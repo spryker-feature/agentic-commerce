@@ -18,10 +18,10 @@ use Spryker\Client\Oauth\OauthClientInterface;
 use Spryker\Shared\ErrorHandler\ErrorLoggerInterface;
 use Spryker\Shared\ZedRequest\Client\Exception\RequestException;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Processor\OauthTokenStorefrontProcessor;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Request\RequestMediaTypeChecker;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Response\OauthProtocolResponseBuilder;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -161,6 +161,64 @@ class OauthTokenStorefrontProcessorTest extends Unit
         $this->assertOauthError(Response::HTTP_BAD_REQUEST, 'invalid_grant', $response);
     }
 
+    /**
+     * RFC 6749 section 5.2: a client that did not authenticate with the Authorization header gets 400 for invalid_client.
+     */
+    public function testGivenAnUnknownClientAndNoAuthorizationHeaderWhenProcessedThenInvalidClientIsAnsweredWith400(): void
+    {
+        // Arrange
+        $oauthClientMock = $this->createMock(OauthClientInterface::class);
+        $oauthClientMock->method('processAccessTokenRequest')->willReturn(
+            (new OauthResponseTransfer())->setIsValid(false)->setError((new OauthErrorTransfer())->setErrorType('invalid_client')->setMessage('Client authentication failed')),
+        );
+
+        // Act
+        $response = $this->process($oauthClientMock, $this->createTokenRequest(static::REFRESH_GRANT_BODY));
+
+        // Assert
+        $this->assertOauthError(Response::HTTP_BAD_REQUEST, 'invalid_client', $response);
+        $this->assertNull($response->headers->get('WWW-Authenticate'));
+    }
+
+    /**
+     * RFC 6749 section 5.2: a client that authenticated with the Authorization header gets 401 and a challenge of its scheme.
+     * The token endpoint supports only the client authentication method `none`, so every such attempt fails.
+     *
+     * @dataProvider authorizationHeaderDataProvider
+     */
+    public function testGivenAnInvalidAuthorizationTokenInTheHeaderWhenProcessedThenInvalidClientIsAnsweredWith401AndAChallengeOfItsSchemeAndZedIsNotCalled(
+        string $authorizationHeader,
+        string $expectedChallenge
+    ): void {
+        // Arrange
+        $oauthClientMock = $this->createMock(OauthClientInterface::class);
+        $oauthClientMock->expects($this->never())->method('processAccessTokenRequest');
+        $request = $this->createTokenRequest(static::REFRESH_GRANT_BODY);
+        $request->headers->set('Authorization', $authorizationHeader);
+
+        // Act
+        $response = $this->process($oauthClientMock, $request);
+
+        // Assert
+        $this->assertOauthError(Response::HTTP_UNAUTHORIZED, 'invalid_client', $response);
+        $this->assertSame($expectedChallenge, $response->headers->get('WWW-Authenticate'));
+        $this->assertStringContainsString('no-store', (string)$response->headers->get('Cache-Control'));
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function authorizationHeaderDataProvider(): array
+    {
+        return [
+            'basic client secret' => ['Basic Y2xpZW50OnNlY3JldA==', 'Basic'],
+            'bearer token' => ['Bearer some-token', 'Bearer'],
+            'scheme only' => ['Basic', 'Basic'],
+            'value without a scheme' => ['c2stbGl2ZS1zZWNyZXQ', 'Basic'],
+            'scheme with characters outside a token' => ['Ba"sic xyz', 'Basic'],
+        ];
+    }
+
     public function testGivenAValidRefreshGrantWhenProcessedThenItsParametersArePassedToZed(): void
     {
         // Arrange
@@ -211,7 +269,7 @@ class OauthTokenStorefrontProcessorTest extends Unit
             $oauthClient,
             new OauthProtocolResponseBuilder(),
             $this->createConfiguredMock(AgenticCommerceConfig::class, ['isConfigured' => true]),
-            new ZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
+            $this->createZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
             new RequestMediaTypeChecker(),
         );
 
@@ -222,5 +280,13 @@ class OauthTokenStorefrontProcessorTest extends Unit
     {
         $this->assertSame($expectedStatus, $response->getStatusCode());
         $this->assertSame($expectedError, json_decode((string)$response->getContent(), true)['error']);
+    }
+
+    protected function createZedCallFailureLogger(ErrorLoggerInterface $errorLogger): ZedCallFailureLogger
+    {
+        $zedCallFailureLogger = $this->createPartialMock(ZedCallFailureLogger::class, ['getErrorLogger']);
+        $zedCallFailureLogger->method('getErrorLogger')->willReturn($errorLogger);
+
+        return $zedCallFailureLogger;
     }
 }

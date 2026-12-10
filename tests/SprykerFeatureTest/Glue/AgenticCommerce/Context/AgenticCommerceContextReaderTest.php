@@ -10,8 +10,6 @@ declare(strict_types = 1);
 namespace SprykerFeatureTest\Glue\AgenticCommerce\Context;
 
 use Codeception\Test\Unit;
-use Generated\Shared\Transfer\AgenticCommerceAccessTokenTransfer;
-use Generated\Shared\Transfer\AgenticCommerceConsentTransfer;
 use Generated\Shared\Transfer\AgenticCommercePrincipalCustomerResponseTransfer;
 use Generated\Shared\Transfer\CompanyBusinessUnitTransfer;
 use Generated\Shared\Transfer\CompanyUserTransfer;
@@ -20,7 +18,8 @@ use Spryker\ApiPlatform\Security\ApiUser;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceContextReader;
 use SprykerFeature\Glue\AgenticCommerce\Context\AgenticCommerceContextReaderInterface;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUser;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentityReader;
+use SprykerFeatureTest\Glue\AgenticCommerce\AgenticCommerceGlueTester;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -40,11 +39,13 @@ class AgenticCommerceContextReaderTest extends Unit
 {
     protected const string FIREWALL_NAME = 'agentic_commerce';
 
-    public function testGivenADelegatedUserWhenReadingTheContextThenEveryFieldIsFilledFromTokenAndPrincipal(): void
+    protected AgenticCommerceGlueTester $tester;
+
+    public function testGivenADelegatedIdentityWhenReadingTheContextThenEveryFieldIsFilledFromTokenAndPrincipal(): void
     {
         // Arrange
         $contextReader = $this->createContextReader(
-            $this->createDelegatedApiUser(scopes: ['catalog:read'], consentUuid: 'consent-1', principalType: 'customer', principalReference: 'DE--1', storeName: 'DE', resourceName: 'contract-probe'),
+            $this->tester->createDelegatedIdentity(scopes: ['catalog:read'], consentUuid: 'consent-1', principalType: 'customer', principalReference: 'DE--1', storeName: 'DE', resourceName: 'contract-probe'),
             (new AgenticCommercePrincipalCustomerResponseTransfer())->setIsActive(true)->setCustomer((new CustomerTransfer())->setCustomerReference('DE--1')),
         );
 
@@ -65,7 +66,7 @@ class AgenticCommerceContextReaderTest extends Unit
         // Arrange
         $authorizationDetails = [['type' => 'https://spryker.com/oauth/authorization-details/order-budget', 'amount' => 50000, 'currency' => 'EUR', 'period' => 'month']];
         $contextReader = $this->createContextReader(
-            $this->createDelegatedApiUser(authorizationDetails: $authorizationDetails),
+            $this->tester->createDelegatedIdentity(authorizationDetails: $authorizationDetails),
             (new AgenticCommercePrincipalCustomerResponseTransfer())->setIsActive(true)->setCustomer(new CustomerTransfer()),
         );
 
@@ -80,7 +81,7 @@ class AgenticCommerceContextReaderTest extends Unit
     {
         // Arrange
         $contextReader = $this->createContextReader(
-            $this->createDelegatedApiUser(),
+            $this->tester->createDelegatedIdentity(),
             (new AgenticCommercePrincipalCustomerResponseTransfer())->setIsActive(true)->setCustomer(new CustomerTransfer()),
         );
 
@@ -96,7 +97,7 @@ class AgenticCommerceContextReaderTest extends Unit
         // Arrange
         $companyUserTransfer = (new CompanyUserTransfer())->setUuid('company-user-1')->setCompanyBusinessUnit((new CompanyBusinessUnitTransfer())->setUuid('business-unit-1'));
         $contextReader = $this->createContextReader(
-            $this->createDelegatedApiUser(principalType: 'company_user', principalReference: 'company-user-1'),
+            $this->tester->createDelegatedIdentity(principalType: 'company_user', principalReference: 'company-user-1'),
             (new AgenticCommercePrincipalCustomerResponseTransfer())->setIsActive(true)->setCustomer((new CustomerTransfer())->setCompanyUserTransfer($companyUserTransfer)),
         );
 
@@ -136,7 +137,7 @@ class AgenticCommerceContextReaderTest extends Unit
     {
         // Arrange
         $contextReader = $this->createContextReader(
-            $this->createDelegatedApiUser(),
+            $this->tester->createDelegatedIdentity(),
             (new AgenticCommercePrincipalCustomerResponseTransfer())->setIsActive(false),
         );
 
@@ -153,13 +154,13 @@ class AgenticCommerceContextReaderTest extends Unit
         $clientMock = $this->createMock(AgenticCommerceClientInterface::class);
         $clientMock->expects($this->once())->method('getAgenticCommercePrincipalCustomer')
             ->willReturn((new AgenticCommercePrincipalCustomerResponseTransfer())->setIsActive(true)->setCustomer(new CustomerTransfer()));
-        $contextReader = new AgenticCommerceContextReader($this->createTokenStorageWith($this->createDelegatedApiUser()), $clientMock);
+        $contextReader = new AgenticCommerceContextReader(new AgenticCommerceDelegatedIdentityReader($this->createTokenStorageWith($this->tester->createDelegatedIdentity())), $clientMock);
 
         // Act
         $contextReader->findContext();
         $contextReader->findContext();
 
-        // Assert
+        // Assert: expectation on the mock
     }
 
     protected function createContextReader(
@@ -172,7 +173,7 @@ class AgenticCommerceContextReaderTest extends Unit
             $clientMock->method('getAgenticCommercePrincipalCustomer')->willReturn($responseTransfer);
         }
 
-        return new AgenticCommerceContextReader($this->createTokenStorageWith($user), $clientMock);
+        return new AgenticCommerceContextReader(new AgenticCommerceDelegatedIdentityReader($this->createTokenStorageWith($user)), $clientMock);
     }
 
     protected function createTokenStorageWith(?UserInterface $user): TokenStorageInterface
@@ -184,34 +185,5 @@ class AgenticCommerceContextReaderTest extends Unit
         }
 
         return $tokenStorage;
-    }
-
-    /**
-     * @param list<string> $scopes
-     * @param list<array<string, mixed>> $authorizationDetails
-     */
-    protected function createDelegatedApiUser(
-        array $scopes = ['catalog:read'],
-        string $consentUuid = 'consent-1',
-        string $principalType = 'customer',
-        string $principalReference = 'DE--1',
-        string $storeName = 'DE',
-        string $resourceName = 'contract-probe',
-        array $authorizationDetails = []
-    ): AgenticCommerceApiUser {
-        $agenticCommerceAccessTokenTransfer = (new AgenticCommerceAccessTokenTransfer())
-            ->setClientId('procurement-assistant')
-            ->setSubject('{"customer_reference":"DE--1"}')
-            ->setTokenIdentifier('token-identifier')
-            ->setStoreName($storeName)
-            ->setScopes($scopes)
-            ->setAuthorizationDetails($authorizationDetails);
-        $agenticCommerceConsentTransfer = (new AgenticCommerceConsentTransfer())
-            ->setUuid($consentUuid)
-            ->setPrincipalType($principalType)
-            ->setPrincipalReference($principalReference)
-            ->setGrantedScopes($scopes);
-
-        return new AgenticCommerceApiUser($agenticCommerceAccessTokenTransfer, $agenticCommerceConsentTransfer, ['ROLE_AGENTIC_COMMERCE'], $resourceName, 'DE--1');
     }
 }

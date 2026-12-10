@@ -1,0 +1,81 @@
+resource:
+    name: AgenticCommercePrincipal
+    shortName: agentic-commerce-principals
+    description: 'Principal of the delegated access token of the call: the consent, client, principal, the scopes the consent still grants, roles and store of the token. Reachable only with a token that holds the agentic-commerce:principal-read scope.'
+    provider: SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Provider\AgenticCommercePrincipalStorefrontProvider
+    paginationEnabled: false
+
+    operations:
+        - type: Get
+          uriTemplate: '/agentic-commerce/principals'
+          security: "is_granted('ROLE_SCOPE_AGENTIC__COMMERCE_PRINCIPAL__READ')"
+          extraProperties:
+              agenticCommerce: true
+          normalizationContext:
+              gen_id: false
+          openapiContext:
+              summary: 'Returns the principal of the delegated access token of the call'
+              responses:
+                  200:
+                      description: 'The principal of the token.'
+                  401:
+                      description: 'No delegated access token, or an invalid, expired or revoked one.'
+                  403:
+                      description: 'The token does not carry the agentic-commerce:principal-read scope.'
+
+    properties:
+        consent:
+            type: string
+            writable: false
+            readable: true
+            identifier: true
+            description: 'Uuid of the consent the token was issued under.'
+            openapiContext:
+                example: '3f2b8c1e-7d4a-4e6b-9a2c-5d8e1f0b7c3a'
+        clientId:
+            type: string
+            writable: false
+            readable: true
+            description: 'Client the token was issued to.'
+            openapiContext:
+                example: 'https://assistant.example/oauth/client.json'
+        principalType:
+            type: string
+            writable: false
+            readable: true
+            description: 'Type of the principal the client acts for: customer or company_user.'
+            openapiContext:
+                example: 'customer'
+                enum: ['customer', 'company_user']
+        principalReference:
+            type: string
+            writable: false
+            readable: true
+            description: 'Reference of the principal the client acts for.'
+            openapiContext:
+                example: 'DE--1'
+        scopes:
+            type: array
+            writable: false
+            readable: true
+            description: 'Scopes of the token that the consent still grants.'
+            openapiContext:
+                example: ['agentic-commerce:principal-read']
+            items:
+                type: string
+        roles:
+            type: array
+            writable: false
+            readable: true
+            description: 'Roles the token gives.'
+            openapiContext:
+                example: ['ROLE_AGENTIC_COMMERCE']
+            items:
+                type: string
+        store:
+            type: string
+            writable: false
+            readable: true
+            description: 'Store the token was issued for.'
+            openapiContext:
+                example: 'DE'

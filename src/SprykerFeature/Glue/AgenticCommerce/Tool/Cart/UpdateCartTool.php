@@ -24,27 +24,27 @@ class UpdateCartTool implements ToolInterface
 {
     public const string NAME = 'update_cart';
 
-    public const string ARGUMENT_CART_UUID = 'cart_uuid';
+    public const string ARGUMENT_CART_UUID = 'cartUuid';
 
     public const string ARGUMENT_ITEMS = 'items';
 
-    public const string ARGUMENT_REMOVE_SKUS = 'remove_skus';
+    public const string ARGUMENT_REMOVE_SKUS = 'removeSkus';
 
-    public const string ARGUMENT_IF_MATCH = 'if_match';
+    public const string ARGUMENT_ETAG = 'etag';
 
     protected const string ERROR_ITEMS_INVALID = 'The argument "items" must be a list of at most %d objects with a "sku" and a positive integer "quantity", and the quantities of one SKU may add up to at most %d.';
 
-    protected const string ERROR_REMOVE_SKUS_INVALID = 'The argument "remove_skus" must be a list of at most %d SKUs.';
+    protected const string ERROR_REMOVE_SKUS_INVALID = 'The argument "removeSkus" must be a list of at most %d SKUs.';
 
     protected const string ERROR_TOO_MANY_LINES = 'The SKUs to remove match more than %d cart lines.';
 
-    protected const string ERROR_IF_MATCH_MISSING = 'The argument "if_match" is required: pass the "etag" that get_cart returned for this cart.';
+    protected const string ERROR_ETAG_MISSING = 'The argument "etag" is required: pass the "etag" that get_cart returned for this cart.';
 
     protected const string ERROR_CART_CHANGED = 'The cart changed since its "etag" was read. Check the current cart in this result and retry with its "etag".';
 
     protected const string ERROR_CART_BUSY = 'Another call is changing this cart. Read it again with get_cart and retry with its "etag".';
 
-    protected const string ERROR_NOTHING_TO_CHANGE = 'Pass "items" to add or "remove_skus" to remove.';
+    protected const string ERROR_NOTHING_TO_CHANGE = 'Pass "items" to add or "removeSkus" to remove.';
 
     protected const string ERROR_SKU_NOT_IN_CART = 'The cart holds no line with the SKU "%s".';
 
@@ -84,10 +84,10 @@ class UpdateCartTool implements ToolInterface
             return $this->toolResultFactory->createInvalidIdentifierResult(static::ARGUMENT_CART_UUID);
         }
 
-        $ifMatch = $this->toolArgumentReader->findIdentifier($arguments, static::ARGUMENT_IF_MATCH);
+        $etag = $this->toolArgumentReader->findIdentifier($arguments, static::ARGUMENT_ETAG);
 
-        if ($ifMatch === null) {
-            return $this->toolResultFactory->createBadRequestResult(static::ERROR_IF_MATCH_MISSING);
+        if ($etag === null) {
+            return $this->toolResultFactory->createBadRequestResult(static::ERROR_ETAG_MISSING);
         }
 
         $items = $this->findItems($arguments);
@@ -110,14 +110,14 @@ class UpdateCartTool implements ToolInterface
             return $this->toolResultFactory->createBadRequestResult(static::ERROR_NOTHING_TO_CHANGE);
         }
 
-        return $this->updateCartUnderLock($cartUuid, $ifMatch, $items, $removeSkus);
+        return $this->updateCartUnderLock($cartUuid, $etag, $items, $removeSkus);
     }
 
     /**
      * @param list<array{sku: string, quantity: int}> $items
      * @param list<string> $removeSkus
      */
-    protected function updateCartUnderLock(string $cartUuid, string $ifMatch, array $items, array $removeSkus): AgenticCommerceToolResultTransfer
+    protected function updateCartUnderLock(string $cartUuid, string $etag, array $items, array $removeSkus): AgenticCommerceToolResultTransfer
     {
         if ($this->agenticCommerceContextReader->findContext()?->getConsentUuid() === null) {
             return $this->toolResultFactory->createRefusalResult(ToolResultFactoryInterface::REFUSAL_CONSENT_NOT_ACTIVE);
@@ -128,7 +128,7 @@ class UpdateCartTool implements ToolInterface
         }
 
         try {
-            return $this->updateLockedCart($cartUuid, $ifMatch, $items, $removeSkus);
+            return $this->updateLockedCart($cartUuid, $etag, $items, $removeSkus);
         } finally {
             $this->agenticCommerceClient->releaseAgenticCommerceCartWriteLock($cartUuid);
         }
@@ -138,7 +138,7 @@ class UpdateCartTool implements ToolInterface
      * @param list<array{sku: string, quantity: int}> $items
      * @param list<string> $removeSkus
      */
-    protected function updateLockedCart(string $cartUuid, string $ifMatch, array $items, array $removeSkus): AgenticCommerceToolResultTransfer
+    protected function updateLockedCart(string $cartUuid, string $etag, array $items, array $removeSkus): AgenticCommerceToolResultTransfer
     {
         $cartResultTransfer = $this->cartReader->readCart($cartUuid);
 
@@ -146,7 +146,7 @@ class UpdateCartTool implements ToolInterface
             return $cartResultTransfer;
         }
 
-        if (!hash_equals($this->cartReader->getVersion($cartResultTransfer->getData()), $ifMatch)) {
+        if (!hash_equals($this->cartReader->getVersion($cartResultTransfer->getData()), $etag)) {
             return $this->toolResultFactory->createPreconditionFailedResult(static::ERROR_CART_CHANGED, $this->createCartData($cartResultTransfer->getData()));
         }
 
@@ -174,7 +174,7 @@ class UpdateCartTool implements ToolInterface
             }
 
             $sku = $item[CartReaderInterface::LINE_KEY_SKU];
-            $quantitiesBySku[$sku] = ($quantitiesBySku[$sku] ?? 0) + $item[CartReaderInterface::LINE_KEY_QUANTITY];
+            $quantitiesBySku[$sku] = ($quantitiesBySku[$sku] ?? 0) + (int)$item[CartReaderInterface::LINE_KEY_QUANTITY];
         }
 
         return $this->mergeItems($quantitiesBySku);
@@ -191,7 +191,7 @@ class UpdateCartTool implements ToolInterface
     }
 
     /**
-     * @phpstan-assert-if-true array{sku: string, quantity: int} $item
+     * @phpstan-assert-if-true array{sku: string, quantity: int|numeric-string} $item
      */
     protected function isValidItem(mixed $item): bool
     {
@@ -224,10 +224,14 @@ class UpdateCartTool implements ToolInterface
     }
 
     /**
-     * @phpstan-assert-if-true int $value
+     * @phpstan-assert-if-true int|numeric-string $value
      */
     protected function isPositiveInteger(mixed $value): bool
     {
+        if (is_string($value) && ctype_digit($value)) {
+            $value = (int)$value;
+        }
+
         return is_int($value) && $value > 0;
     }
 

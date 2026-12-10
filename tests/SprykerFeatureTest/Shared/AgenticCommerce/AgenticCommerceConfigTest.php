@@ -238,7 +238,7 @@ class AgenticCommerceConfigTest extends Unit
     public function protectedDelegatedAccessPathDataProvider(): array
     {
         return [
-            'protected resource' => ['/agentic-commerce/principal'],
+            'protected resource' => ['/agentic-commerce/principals'],
             'path below the token endpoint' => ['/oauth/token/extra'],
             'other oauth path' => ['/oauth/authorize'],
         ];

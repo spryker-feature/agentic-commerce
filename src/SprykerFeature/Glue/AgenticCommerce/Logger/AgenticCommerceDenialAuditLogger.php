@@ -13,8 +13,8 @@ use Generated\Shared\Transfer\AuditLoggerConfigCriteriaTransfer;
 use Spryker\ApiPlatform\Request\RequestAttribute;
 use Spryker\Shared\Log\AuditLoggerTrait;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUser;
 use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceAuthenticationChallengeBuilder;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -49,7 +49,7 @@ class AgenticCommerceDenialAuditLogger
             'missing_scope' => $request->attributes->get(AgenticCommerceConfig::ATTRIBUTE_MISSING_SCOPE),
         ];
 
-        if ($user instanceof AgenticCommerceApiUser) {
+        if ($user instanceof AgenticCommerceDelegatedIdentity) {
             $context['client_id'] = $user->getAgenticCommerceAccessToken()->getClientId();
             $context['consent_uuid'] = $user->getAgenticCommerceAccessToken()->getConsentUuid();
             $context['customer_reference'] = $user->getCustomerReference();

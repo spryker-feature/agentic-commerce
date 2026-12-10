@@ -1,0 +1,45 @@
+resource:
+    name: OauthRevoke
+    shortName: oauth-revocations
+    description: 'OAuth 2.0 token revocation endpoint (RFC 7009, OAuth 2.0 Token Revocation) of delegated access. Takes a form-encoded body and always answers 200 once delegated access is configured.'
+    processor: SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Processor\OauthRevokeStorefrontProcessor
+    paginationEnabled: false
+
+    operations:
+        - type: Post
+          uriTemplate: '/oauth/revoke'
+          deserialize: false
+          read: false
+          inputFormats:
+              form: ['application/x-www-form-urlencoded']
+          normalizationContext:
+              gen_id: false
+          openapiContext:
+              summary: 'Revokes a delegated access refresh token and the consent behind it'
+              requestBody:
+                  content:
+                      application/x-www-form-urlencoded:
+                          schema:
+                              type: object
+                              required: [token, client_id]
+                              properties:
+                                  token: { type: string }
+                                  token_type_hint: { type: string }
+                                  client_id: { type: string }
+              responses:
+                  200:
+                      description: 'The token is revoked, or was unknown, foreign or already revoked (RFC 7009 section 2.2).'
+                  400:
+                      description: 'RFC 6749 section 5.2 error invalid_request: the body is not form-encoded (RFC 7009 section 2.1).'
+                  404:
+                      description: 'Delegated access is not configured.'
+
+    properties:
+        token:
+            type: string
+            writable: false
+            readable: true
+            identifier: true
+            description: 'Documentation only; the processor answers with an empty body.'
+            openapiContext:
+                example: 'k3J9xQ2vT7mZ1pL8sW4nB6cR0yF5hD'

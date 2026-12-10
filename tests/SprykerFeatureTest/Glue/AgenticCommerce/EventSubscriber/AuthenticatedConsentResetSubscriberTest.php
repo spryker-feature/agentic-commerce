@@ -34,7 +34,7 @@ class AuthenticatedConsentResetSubscriberTest extends Unit
 {
     protected const string CONSENT_UUID = 'e0c1b2a3-0000-4000-8000-000000000001';
 
-    protected const string PROTECTED_PATH = '/agentic-commerce/principal';
+    protected const string PROTECTED_PATH = '/agentic-commerce/principals';
 
     protected AgenticCommerceGlueTester $tester;
 

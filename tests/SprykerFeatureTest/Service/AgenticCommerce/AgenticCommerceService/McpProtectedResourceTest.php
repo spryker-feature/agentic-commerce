@@ -35,7 +35,7 @@ class McpProtectedResourceTest extends Unit
 
     protected AgenticCommerceServiceTester $tester;
 
-    public function testGivenAConfiguredMcpResourceUriWhenDeclaringResourcesThenMcpIsDeclaredWithTheFiveScopes(): void
+    public function testGivenAConfiguredMcpResourceUriWhenDeclaringResourcesThenMcpIsDeclaredWithTheSixScopes(): void
     {
         // Arrange
         $this->tester->setConfig(AgenticCommerceConstants::MCP_RESOURCE_URI, static::MCP_RESOURCE_URI);
@@ -54,6 +54,7 @@ class McpProtectedResourceTest extends Unit
                 AgenticCommerceConfig::SCOPE_COMPANY_READ,
                 AgenticCommerceConfig::SCOPE_CART_READ,
                 AgenticCommerceConfig::SCOPE_CART_WRITE,
+                AgenticCommerceConfig::SCOPE_ORDER_READ,
                 AgenticCommerceConfig::SCOPE_ORDER_PLACE,
             ],
             $protectedResourceTransfers[0]->getScopes(),
@@ -86,12 +87,12 @@ class McpProtectedResourceTest extends Unit
         $this->assertSame(static::MCP_RESOURCE_URI, $protectedResourceTransfer->getResourceUri());
         $this->assertSame(static::ISSUER . '/.well-known/oauth-protected-resource/mcp', $service->getProtectedResourceMetadataUrl($protectedResourceTransfer));
         $this->assertSame(
-            ['catalog:read', 'company:read', 'cart:read', 'cart:write', 'order:place'],
+            ['catalog:read', 'company:read', 'cart:read', 'cart:write', 'order:read', 'order:place'],
             $protectedResourceTransfer->getScopes(),
         );
     }
 
-    public function testGivenTheMcpResourceIsDeclaredWhenBuildingTheAuthorizationServerMetadataThenItAdvertisesTheFiveScopes(): void
+    public function testGivenTheMcpResourceIsDeclaredWhenBuildingTheAuthorizationServerMetadataThenItAdvertisesTheSixScopes(): void
     {
         // Arrange
         $this->declareTheMcpResource();
@@ -101,7 +102,7 @@ class McpProtectedResourceTest extends Unit
 
         // Assert
         $this->assertSame(
-            ['catalog:read', 'company:read', 'cart:read', 'cart:write', 'order:place'],
+            ['catalog:read', 'company:read', 'cart:read', 'cart:write', 'order:read', 'order:place'],
             $authorizationServerMetadataTransfer->getScopesSupported(),
         );
     }

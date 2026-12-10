@@ -32,7 +32,7 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class AgenticCommerceStoreResolverTest extends Unit
 {
-    protected const string PROTECTED_PATH = '/agentic-commerce/principal';
+    protected const string PROTECTED_PATH = '/agentic-commerce/principals';
 
     protected const string ACCESS_TOKEN = 'delegated-access-token';
 
@@ -96,7 +96,7 @@ class AgenticCommerceStoreResolverTest extends Unit
         return [
             'carts' => ['/carts'],
             'resource sharing the oauth prefix' => ['/oauth-clients'],
-            'delegated access path below a store prefix' => ['/DE/agentic-commerce/principal'],
+            'delegated access path below a store prefix' => ['/DE/agentic-commerce/principals'],
         ];
     }
 

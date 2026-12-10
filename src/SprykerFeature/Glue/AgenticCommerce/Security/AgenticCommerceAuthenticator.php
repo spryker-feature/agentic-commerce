@@ -53,12 +53,16 @@ class AgenticCommerceAuthenticator extends AbstractAuthenticator
 
     public function authenticate(Request $request): Passport
     {
-        $agenticCommerceProtectedResourceTransfer = $this->agenticCommerceProtectedResourceResolver->getProtectedResource($request);
         $agenticCommerceAccessTokenTransfer = $this->findValidAccessToken($request);
 
+        if ($agenticCommerceAccessTokenTransfer === null) {
+            throw new AuthenticationException(static::ERROR_DESCRIPTION_INVALID_TOKEN);
+        }
+
+        $agenticCommerceProtectedResourceTransfer = $this->agenticCommerceProtectedResourceResolver->getProtectedResource($request);
+
         if (
-            $agenticCommerceAccessTokenTransfer === null
-            || !$this->isIssuedForTheResource($agenticCommerceAccessTokenTransfer, $agenticCommerceProtectedResourceTransfer)
+            !$this->isIssuedForTheResource($agenticCommerceAccessTokenTransfer, $agenticCommerceProtectedResourceTransfer)
             || !$this->isIssuedForTheCurrentStore($agenticCommerceAccessTokenTransfer)
         ) {
             throw new AuthenticationException(static::ERROR_DESCRIPTION_INVALID_TOKEN);
@@ -76,11 +80,14 @@ class AgenticCommerceAuthenticator extends AbstractAuthenticator
             throw new AuthenticationException(static::ERROR_DESCRIPTION_INVALID_TOKEN);
         }
 
-        $agenticCommerceApiUser = new AgenticCommerceApiUser(
+        $effectiveScopes = array_values(array_intersect($agenticCommerceAccessTokenTransfer->getScopes(), $agenticCommerceConsentTransfer->getGrantedScopes()));
+
+        $agenticCommerceDelegatedIdentity = new AgenticCommerceDelegatedIdentity(
             $agenticCommerceAccessTokenTransfer,
             $agenticCommerceConsentTransfer,
+            $effectiveScopes,
             $this->agenticCommerceScopeRoleMapper->mapScopesToRoles(
-                array_values(array_intersect($agenticCommerceAccessTokenTransfer->getScopes(), $agenticCommerceConsentTransfer->getGrantedScopes())),
+                $effectiveScopes,
                 $agenticCommerceConsentTransfer->getPrincipalTypeOrFail(),
             ),
             $agenticCommerceProtectedResourceTransfer->getNameOrFail(),
@@ -88,16 +95,16 @@ class AgenticCommerceAuthenticator extends AbstractAuthenticator
         );
 
         return new SelfValidatingPassport(
-            new UserBadge($agenticCommerceAccessTokenTransfer->getTokenIdentifierOrFail(), static fn (): AgenticCommerceApiUser => $agenticCommerceApiUser),
+            new UserBadge($agenticCommerceAccessTokenTransfer->getTokenIdentifierOrFail(), static fn (): AgenticCommerceDelegatedIdentity => $agenticCommerceDelegatedIdentity),
         );
     }
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        $agenticCommerceApiUser = $token->getUser();
+        $agenticCommerceDelegatedIdentity = $token->getUser();
 
-        if ($agenticCommerceApiUser instanceof AgenticCommerceApiUser) {
-            $this->agenticCommerceClient->setAuthenticatedConsentUuid($agenticCommerceApiUser->getAgenticCommerceConsent()->getUuidOrFail());
+        if ($agenticCommerceDelegatedIdentity instanceof AgenticCommerceDelegatedIdentity) {
+            $this->agenticCommerceClient->setAuthenticatedConsentUuid($agenticCommerceDelegatedIdentity->getAgenticCommerceConsent()->getUuidOrFail());
         }
 
         return null;

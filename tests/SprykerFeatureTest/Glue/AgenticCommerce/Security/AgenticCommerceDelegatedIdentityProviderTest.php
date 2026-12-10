@@ -12,8 +12,8 @@ namespace SprykerFeatureTest\Glue\AgenticCommerce\Security;
 use Codeception\Test\Unit;
 use Generated\Shared\Transfer\AgenticCommerceAccessTokenTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentTransfer;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUser;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUserProvider;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentity;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentityProvider;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
@@ -25,64 +25,65 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
  * @group Glue
  * @group AgenticCommerce
  * @group Security
- * @group AgenticCommerceApiUserProviderTest
+ * @group AgenticCommerceDelegatedIdentityProviderTest
  * Add your own group annotations below this line
  */
-class AgenticCommerceApiUserProviderTest extends Unit
+class AgenticCommerceDelegatedIdentityProviderTest extends Unit
 {
     public function testGivenAnIdentifierWhenLoadingTheUserThenNoUserIsLoadedBecauseTheFirewallIsStateless(): void
     {
         // Arrange
-        $agenticCommerceApiUserProvider = new AgenticCommerceApiUserProvider();
+        $agenticCommerceDelegatedIdentityProvider = new AgenticCommerceDelegatedIdentityProvider();
 
         // Assert
         $this->expectException(UserNotFoundException::class);
 
         // Act
-        $agenticCommerceApiUserProvider->loadUserByIdentifier('token-identifier');
+        $agenticCommerceDelegatedIdentityProvider->loadUserByIdentifier('token-identifier');
     }
 
     public function testGivenAUserOfAnotherKindWhenRefreshingThenTheUserIsRefused(): void
     {
         // Arrange
-        $agenticCommerceApiUserProvider = new AgenticCommerceApiUserProvider();
+        $agenticCommerceDelegatedIdentityProvider = new AgenticCommerceDelegatedIdentityProvider();
 
         // Assert
         $this->expectException(UnsupportedUserException::class);
 
         // Act
-        $agenticCommerceApiUserProvider->refreshUser(new InMemoryUser('user', null));
+        $agenticCommerceDelegatedIdentityProvider->refreshUser(new InMemoryUser('user', null));
     }
 
-    public function testGivenADelegatedAccessUserWhenRefreshingThenTheSameUserIsReturned(): void
+    public function testGivenADelegatedIdentityWhenRefreshingThenTheSameUserIsReturned(): void
     {
         // Arrange
-        $agenticCommerceApiUser = new AgenticCommerceApiUser(
+        $agenticCommerceDelegatedIdentity = new AgenticCommerceDelegatedIdentity(
             (new AgenticCommerceAccessTokenTransfer())->setSubject('subject')->setClientId('client')->setTokenIdentifier('token'),
             new AgenticCommerceConsentTransfer(),
+            [],
             [],
             'mcp',
             'customer-reference',
         );
 
         // Act
-        $refreshedUser = (new AgenticCommerceApiUserProvider())->refreshUser($agenticCommerceApiUser);
+        $refreshedUser = (new AgenticCommerceDelegatedIdentityProvider())->refreshUser($agenticCommerceDelegatedIdentity);
 
         // Assert
-        $this->assertSame($agenticCommerceApiUser, $refreshedUser);
+        $this->assertSame($agenticCommerceDelegatedIdentity, $refreshedUser);
     }
 
-    public function testGivenTheDelegatedAccessUserClassAndAnotherClassWhenAskingForSupportThenOnlyTheDelegatedAccessUserClassIsSupported(): void
+    public function testGivenTheDelegatedIdentityClassAndAnotherClassWhenAskingForSupportThenOnlyTheDelegatedIdentityClassIsSupported(): void
     {
         // Arrange
-        $agenticCommerceApiUserProvider = new AgenticCommerceApiUserProvider();
+        $agenticCommerceDelegatedIdentityProvider = new AgenticCommerceDelegatedIdentityProvider();
 
         // Act
-        $supportsDelegatedAccessUser = $agenticCommerceApiUserProvider->supportsClass(AgenticCommerceApiUser::class);
-        $supportsOtherUser = $agenticCommerceApiUserProvider->supportsClass(InMemoryUser::class);
+        $supportsDelegatedIdentity = $agenticCommerceDelegatedIdentityProvider->supportsClass(AgenticCommerceDelegatedIdentity::class);
+        $supportsOtherUser = $agenticCommerceDelegatedIdentityProvider->supportsClass(InMemoryUser::class);
 
         // Assert
-        $this->assertTrue($supportsDelegatedAccessUser);
+        $this->assertTrue($supportsDelegatedIdentity);
         $this->assertFalse($supportsOtherUser);
     }
 }

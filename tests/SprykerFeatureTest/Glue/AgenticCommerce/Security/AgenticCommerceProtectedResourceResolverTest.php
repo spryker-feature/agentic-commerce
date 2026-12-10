@@ -31,7 +31,7 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
  */
 class AgenticCommerceProtectedResourceResolverTest extends Unit
 {
-    protected const string OPERATION_NAME = '_api_/agentic-commerce/principal_get';
+    protected const string OPERATION_NAME = '_api_/agentic-commerce/principals_get';
 
     public function testGivenAPathUnderADeclaredResourceWhenResolvingThenTheResourceOfTheDecodedPathIsReturned(): void
     {
@@ -59,7 +59,7 @@ class AgenticCommerceProtectedResourceResolverTest extends Unit
         $loggerMock = $this->createMock(LoggerInterface::class);
         $loggerMock->expects($this->once())->method('error')->with($this->stringContains(static::OPERATION_NAME));
         $agenticCommerceProtectedResourceResolver = $this->createResolver($this->createMock(AgenticCommerceServiceInterface::class), $loggerMock, true);
-        $request = Request::create('/agentic-commerce/principal');
+        $request = Request::create('/agentic-commerce/principals');
         $request->attributes->set(RequestAttribute::API_OPERATION_NAME, static::OPERATION_NAME);
 
         // Assert
@@ -73,14 +73,14 @@ class AgenticCommerceProtectedResourceResolverTest extends Unit
     {
         // Arrange
         $loggerMock = $this->createMock(LoggerInterface::class);
-        $loggerMock->expects($this->once())->method('error')->with($this->stringContains('/agentic-commerce/principal'));
+        $loggerMock->expects($this->once())->method('error')->with($this->stringContains('/agentic-commerce/principals'));
         $agenticCommerceProtectedResourceResolver = $this->createResolver($this->createMock(AgenticCommerceServiceInterface::class), $loggerMock, true);
 
         // Assert
         $this->expectException(AuthenticationException::class);
 
         // Act
-        $agenticCommerceProtectedResourceResolver->getProtectedResource(Request::create('/agentic-commerce/principal'));
+        $agenticCommerceProtectedResourceResolver->getProtectedResource(Request::create('/agentic-commerce/principals'));
     }
 
     public function testGivenDelegatedAccessIsNotConfiguredWhenResolvingAPathUnderNoResourceThenTheAuthenticationFailsWithoutALogLine(): void
@@ -94,7 +94,7 @@ class AgenticCommerceProtectedResourceResolverTest extends Unit
         $this->expectException(AuthenticationException::class);
 
         // Act
-        $agenticCommerceProtectedResourceResolver->getProtectedResource(Request::create('/agentic-commerce/principal'));
+        $agenticCommerceProtectedResourceResolver->getProtectedResource(Request::create('/agentic-commerce/principals'));
     }
 
     protected function createResolver(

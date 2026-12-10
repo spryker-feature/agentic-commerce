@@ -17,9 +17,9 @@ use Spryker\Client\Oauth\OauthClientInterface;
 use Spryker\Shared\ZedRequest\Client\Exception\InvalidZedResponseException;
 use Spryker\Shared\ZedRequest\Client\Exception\RequestException;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Request\RequestMediaTypeCheckerInterface;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Response\OauthProtocolResponseBuilderInterface;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +27,14 @@ use Symfony\Component\HttpFoundation\Response;
 class OauthTokenStorefrontProcessor extends AbstractStorefrontProcessor
 {
     protected const string MEDIA_TYPE_FORM = 'application/x-www-form-urlencoded';
+
+    protected const string HEADER_AUTHORIZATION = 'Authorization';
+
+    protected const string AUTHENTICATION_SCHEME_SEPARATOR = ' ';
+
+    protected const string AUTHENTICATION_SCHEME_FALLBACK = 'Basic';
+
+    protected const string PATTERN_AUTHENTICATION_SCHEME = '/^[A-Za-z0-9!#$%&\'*+.^_`|~-]+$/';
 
     protected const string PARAMETER_GRANT_TYPE = 'grant_type';
 
@@ -114,6 +122,12 @@ class OauthTokenStorefrontProcessor extends AbstractStorefrontProcessor
 
     protected function findRequestErrorResponse(Request $request): ?Response
     {
+        if ($request->headers->has(static::HEADER_AUTHORIZATION)) {
+            return $this->oauthProtocolResponseBuilder->createClientAuthenticationFailedResponse(
+                $this->getAuthenticationScheme((string)$request->headers->get(static::HEADER_AUTHORIZATION)),
+            );
+        }
+
         if ($request->query->count() > 0 || !$this->requestMediaTypeChecker->isMediaType($request, static::MEDIA_TYPE_FORM)) {
             return $this->oauthProtocolResponseBuilder->createErrorResponse(SharedAgenticCommerceConfig::ERROR_INVALID_REQUEST, static::ERROR_DESCRIPTION_FORM_BODY_ONLY);
         }
@@ -176,5 +190,20 @@ class OauthTokenStorefrontProcessor extends AbstractStorefrontProcessor
         $value = $request->request->all()[$name] ?? null;
 
         return is_string($value) && $value !== '' ? $value : null;
+    }
+
+    protected function getAuthenticationScheme(string $authorizationHeader): string
+    {
+        $authorizationHeader = trim($authorizationHeader);
+
+        if (!str_contains($authorizationHeader, static::AUTHENTICATION_SCHEME_SEPARATOR)) {
+            return static::AUTHENTICATION_SCHEME_FALLBACK;
+        }
+
+        $authenticationScheme = (string)strstr($authorizationHeader, static::AUTHENTICATION_SCHEME_SEPARATOR, true);
+
+        return preg_match(static::PATTERN_AUTHENTICATION_SCHEME, $authenticationScheme) === 1
+            ? $authenticationScheme
+            : static::AUTHENTICATION_SCHEME_FALLBACK;
     }
 }

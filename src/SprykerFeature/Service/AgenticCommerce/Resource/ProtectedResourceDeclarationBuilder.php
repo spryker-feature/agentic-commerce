@@ -31,6 +31,7 @@ class ProtectedResourceDeclarationBuilder implements ProtectedResourceDeclaratio
                 SharedAgenticCommerceConfig::SCOPE_COMPANY_READ,
                 SharedAgenticCommerceConfig::SCOPE_CART_READ,
                 SharedAgenticCommerceConfig::SCOPE_CART_WRITE,
+                SharedAgenticCommerceConfig::SCOPE_ORDER_READ,
                 SharedAgenticCommerceConfig::SCOPE_ORDER_PLACE,
             ],
         );

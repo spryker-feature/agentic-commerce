@@ -19,10 +19,10 @@ use Spryker\Shared\ErrorHandler\ErrorLoggerInterface;
 use Spryker\Shared\ZedRequest\Client\Exception\RequestException;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
 use SprykerFeature\Glue\AgenticCommerce\AgenticCommerceConfig;
+use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger\ZedCallFailureLogger;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Processor\OauthRegisterStorefrontProcessor;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Request\RequestMediaTypeChecker;
 use SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Response\OauthProtocolResponseBuilder;
-use SprykerFeature\Glue\AgenticCommerce\Logger\ZedCallFailureLogger;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -67,7 +67,7 @@ class OauthRegisterStorefrontProcessorTest extends Unit
             $agenticCommerceClient,
             new OauthProtocolResponseBuilder(),
             $agenticCommerceConfigMock,
-            new ZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
+            $this->createZedCallFailureLogger($errorLogger ?? $this->createMock(ErrorLoggerInterface::class)),
             new RequestMediaTypeChecker(),
         );
     }
@@ -329,5 +329,13 @@ class OauthRegisterStorefrontProcessorTest extends Unit
         // Assert
         $this->assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $response->getStatusCode());
         $this->assertSame('server_error', $this->decodeResponse($response)['error']);
+    }
+
+    protected function createZedCallFailureLogger(ErrorLoggerInterface $errorLogger): ZedCallFailureLogger
+    {
+        $zedCallFailureLogger = $this->createPartialMock(ZedCallFailureLogger::class, ['getErrorLogger']);
+        $zedCallFailureLogger->method('getErrorLogger')->willReturn($errorLogger);
+
+        return $zedCallFailureLogger;
     }
 }

@@ -13,14 +13,16 @@ use Generated\Shared\Transfer\AgenticCommerceAccessTokenTransfer;
 use Generated\Shared\Transfer\AgenticCommerceConsentTransfer;
 use Spryker\ApiPlatform\Security\ApiUser;
 
-class AgenticCommerceApiUser extends ApiUser
+class AgenticCommerceDelegatedIdentity extends ApiUser
 {
     /**
+     * @param list<string> $effectiveScopes
      * @param list<string> $roles
      */
     public function __construct(
         protected readonly AgenticCommerceAccessTokenTransfer $agenticCommerceAccessTokenTransfer,
         protected readonly AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer,
+        protected readonly array $effectiveScopes,
         array $roles,
         protected readonly string $resourceName,
         protected readonly string $customerReference
@@ -41,6 +43,14 @@ class AgenticCommerceApiUser extends ApiUser
     public function getAgenticCommerceConsent(): AgenticCommerceConsentTransfer
     {
         return $this->agenticCommerceConsentTransfer;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getEffectiveScopes(): array
+    {
+        return $this->effectiveScopes;
     }
 
     public function getResourceName(): string

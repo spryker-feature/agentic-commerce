@@ -201,6 +201,8 @@ class AgenticCommerceConfig extends AbstractSharedConfig
 
     public const string SCOPE_CART_WRITE = 'cart:write';
 
+    public const string SCOPE_ORDER_READ = 'order:read';
+
     public const string SCOPE_ORDER_PLACE = 'order:place';
 
     public const string SCOPE_PRINCIPAL_READ = 'agentic-commerce:principal-read';

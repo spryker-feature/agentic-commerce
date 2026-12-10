@@ -1,0 +1,30 @@
+resource:
+    name: OauthAuthorizationServerMetadata
+    shortName: oauth-authorization-server-metadata
+    description: 'Authorization server metadata (RFC 8414, OAuth 2.0 Authorization Server Metadata) of delegated access, as plain JSON.'
+    provider: SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Provider\OauthAuthorizationServerMetadataStorefrontProvider
+    paginationEnabled: false
+
+    operations:
+        - type: Get
+          uriTemplate: '/.well-known/oauth-authorization-server'
+          deserialize: false
+          normalizationContext:
+              gen_id: false
+          openapiContext:
+              summary: 'Returns the authorization server metadata of delegated access'
+              responses:
+                  200:
+                      description: 'The RFC 8414 document.'
+                  404:
+                      description: 'Delegated access is not configured.'
+
+    properties:
+        issuer:
+            type: string
+            writable: false
+            readable: true
+            identifier: true
+            description: 'Documentation only; the provider answers with the RFC 8414 document itself.'
+            openapiContext:
+                example: 'https://glue-storefront.de.spryker.local'

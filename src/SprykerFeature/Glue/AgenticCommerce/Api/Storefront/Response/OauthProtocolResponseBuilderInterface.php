@@ -19,6 +19,8 @@ interface OauthProtocolResponseBuilderInterface
 
     public function createErrorResponse(string $error, ?string $errorDescription = null): Response;
 
+    public function createClientAuthenticationFailedResponse(string $authenticationScheme): Response;
+
     public function createServerErrorResponse(): Response;
 
     public function createDelegatedAccessDisabledResponse(int $retryAfterSeconds): Response;

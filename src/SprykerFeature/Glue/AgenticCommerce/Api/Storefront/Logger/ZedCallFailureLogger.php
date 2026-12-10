@@ -7,7 +7,7 @@
 
 declare(strict_types = 1);
 
-namespace SprykerFeature\Glue\AgenticCommerce\Logger;
+namespace SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Logger;
 
 use Spryker\Shared\ErrorHandler\ErrorLogger;
 use Spryker\Shared\ErrorHandler\ErrorLoggerInterface;
@@ -18,17 +18,18 @@ class ZedCallFailureLogger
 {
     protected const string RAW_BODY_MARKER = '[raw body]';
 
-    public function __construct(protected ?ErrorLoggerInterface $errorLogger = null)
-    {
-    }
-
     public function log(Throwable $exception): void
     {
-        ($this->errorLogger ?? ErrorLogger::getInstance())->log(new ZedCallFailedException(sprintf(
+        $this->getErrorLogger()->log(new ZedCallFailedException(sprintf(
             '%s: %s',
             $exception::class,
             $this->removeRawBody($exception->getMessage()),
         )));
+    }
+
+    protected function getErrorLogger(): ErrorLoggerInterface
+    {
+        return ErrorLogger::getInstance();
     }
 
     protected function removeRawBody(string $message): string

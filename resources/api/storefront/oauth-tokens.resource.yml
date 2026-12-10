@@ -1,0 +1,52 @@
+resource:
+    name: OauthToken
+    shortName: oauth-tokens
+    description: 'OAuth 2.0 token endpoint (RFC 6749, The OAuth 2.0 Authorization Framework, section 3.2) of delegated access. Takes a form-encoded body and answers plain JSON, not JSON:API.'
+    processor: SprykerFeature\Glue\AgenticCommerce\Api\Storefront\Processor\OauthTokenStorefrontProcessor
+    paginationEnabled: false
+
+    operations:
+        - type: Post
+          uriTemplate: '/oauth/token'
+          deserialize: false
+          read: false
+          inputFormats:
+              form: ['application/x-www-form-urlencoded']
+          normalizationContext:
+              gen_id: false
+          openapiContext:
+              summary: 'Exchanges an authorization code or a refresh token for delegated access tokens'
+              requestBody:
+                  content:
+                      application/x-www-form-urlencoded:
+                          schema:
+                              type: object
+                              required: [grant_type, client_id]
+                              properties:
+                                  grant_type: { type: string, enum: [authorization_code, refresh_token] }
+                                  client_id: { type: string }
+                                  code: { type: string }
+                                  redirect_uri: { type: string }
+                                  code_verifier: { type: string }
+                                  refresh_token: { type: string }
+                                  resource: { type: string }
+                                  scope: { type: string }
+              responses:
+                  200:
+                      description: 'Tokens issued (RFC 6749 section 5.1). Carries authorization_details (RFC 9396, OAuth 2.0 Rich Authorization Requests) when the consent holds constraints with an authorization details type.'
+                  400:
+                      description: 'RFC 6749 section 5.2 error: invalid_request, invalid_grant, unsupported_grant_type, invalid_scope, invalid_target or invalid_authorization_details (an authorization_details parameter is not supported here). Also the answer to a body that is not form-encoded.'
+                  401:
+                      description: 'RFC 6749 section 5.2 error invalid_client.'
+                  404:
+                      description: 'Delegated access is not configured.'
+
+    properties:
+        accessToken:
+            type: string
+            writable: false
+            readable: true
+            identifier: true
+            description: 'Documentation only; the processor answers with the RFC 6749 body itself.'
+            openapiContext:
+                example: 'k3J9xQ2vT7mZ1pL8sW4nB6cR0yF5hD'

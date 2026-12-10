@@ -12,41 +12,41 @@ namespace SprykerFeature\Glue\AgenticCommerce\Context;
 use Generated\Shared\Transfer\AgenticCommerceContextTransfer;
 use Generated\Shared\Transfer\AgenticCommercePrincipalCustomerRequestTransfer;
 use SprykerFeature\Client\AgenticCommerce\AgenticCommerceClientInterface;
-use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUser;
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentity;
+use SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentityReaderInterface;
 
 class AgenticCommerceContextReader implements AgenticCommerceContextReaderInterface
 {
-    protected ?AgenticCommerceApiUser $memoizedAgenticCommerceApiUser = null;
+    protected ?AgenticCommerceDelegatedIdentity $memoizedAgenticCommerceDelegatedIdentity = null;
 
     protected ?AgenticCommerceContextTransfer $memoizedAgenticCommerceContextTransfer = null;
 
     public function __construct(
-        protected TokenStorageInterface $tokenStorage,
+        protected AgenticCommerceDelegatedIdentityReaderInterface $agenticCommerceDelegatedIdentityReader,
         protected AgenticCommerceClientInterface $agenticCommerceClient
     ) {
     }
 
     public function findContext(): ?AgenticCommerceContextTransfer
     {
-        $agenticCommerceApiUser = $this->tokenStorage->getToken()?->getUser();
+        $agenticCommerceDelegatedIdentity = $this->agenticCommerceDelegatedIdentityReader->findDelegatedIdentity();
 
-        if (!$agenticCommerceApiUser instanceof AgenticCommerceApiUser) {
+        if ($agenticCommerceDelegatedIdentity === null) {
             return null;
         }
 
-        if ($this->memoizedAgenticCommerceApiUser !== $agenticCommerceApiUser) {
-            $this->memoizedAgenticCommerceContextTransfer = $this->readContext($agenticCommerceApiUser);
-            $this->memoizedAgenticCommerceApiUser = $agenticCommerceApiUser;
+        if ($this->memoizedAgenticCommerceDelegatedIdentity !== $agenticCommerceDelegatedIdentity) {
+            $this->memoizedAgenticCommerceContextTransfer = $this->readContext($agenticCommerceDelegatedIdentity);
+            $this->memoizedAgenticCommerceDelegatedIdentity = $agenticCommerceDelegatedIdentity;
         }
 
         return $this->memoizedAgenticCommerceContextTransfer;
     }
 
-    protected function readContext(AgenticCommerceApiUser $agenticCommerceApiUser): ?AgenticCommerceContextTransfer
+    protected function readContext(AgenticCommerceDelegatedIdentity $agenticCommerceDelegatedIdentity): ?AgenticCommerceContextTransfer
     {
-        $agenticCommerceAccessTokenTransfer = $agenticCommerceApiUser->getAgenticCommerceAccessToken();
-        $agenticCommerceConsentTransfer = $agenticCommerceApiUser->getAgenticCommerceConsent();
+        $agenticCommerceAccessTokenTransfer = $agenticCommerceDelegatedIdentity->getAgenticCommerceAccessToken();
+        $agenticCommerceConsentTransfer = $agenticCommerceDelegatedIdentity->getAgenticCommerceConsent();
         $principalType = $agenticCommerceConsentTransfer->getPrincipalTypeOrFail();
         $principalReference = $agenticCommerceConsentTransfer->getPrincipalReferenceOrFail();
 
@@ -54,7 +54,7 @@ class AgenticCommerceContextReader implements AgenticCommerceContextReaderInterf
             (new AgenticCommercePrincipalCustomerRequestTransfer())
                 ->setPrincipalType($principalType)
                 ->setPrincipalReference($principalReference)
-                ->setCustomerReference($agenticCommerceApiUser->getCustomerReference()),
+                ->setCustomerReference($agenticCommerceDelegatedIdentity->getCustomerReference()),
         );
 
         $customerTransfer = $agenticCommercePrincipalCustomerResponseTransfer->getCustomer();
@@ -73,9 +73,9 @@ class AgenticCommerceContextReader implements AgenticCommerceContextReaderInterf
             ->setCustomer($customerTransfer)
             ->setCompanyUserUuid($companyUserTransfer?->getUuid())
             ->setCompanyBusinessUnitUuid($companyUserTransfer?->getCompanyBusinessUnit()?->getUuid())
-            ->setScopes(array_values(array_intersect($agenticCommerceAccessTokenTransfer->getScopes(), $agenticCommerceConsentTransfer->getGrantedScopes())))
+            ->setScopes($agenticCommerceDelegatedIdentity->getEffectiveScopes())
             ->setStoreName($agenticCommerceAccessTokenTransfer->getStoreNameOrFail())
-            ->setResourceName($agenticCommerceApiUser->getResourceName())
+            ->setResourceName($agenticCommerceDelegatedIdentity->getResourceName())
             ->setAuthorizationDetails($agenticCommerceAccessTokenTransfer->getAuthorizationDetails());
     }
 }

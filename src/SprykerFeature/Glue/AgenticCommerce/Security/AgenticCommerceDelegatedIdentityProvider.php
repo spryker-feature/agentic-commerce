@@ -15,9 +15,9 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 
 /**
- * @implements \Symfony\Component\Security\Core\User\UserProviderInterface<\SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceApiUser>
+ * @implements \Symfony\Component\Security\Core\User\UserProviderInterface<\SprykerFeature\Glue\AgenticCommerce\Security\AgenticCommerceDelegatedIdentity>
  */
-class AgenticCommerceApiUserProvider implements UserProviderInterface
+class AgenticCommerceDelegatedIdentityProvider implements UserProviderInterface
 {
     protected const string ERROR_USER_NOT_LOADABLE = 'Delegated access users exist only for the request that carries their access token.';
 
@@ -30,7 +30,7 @@ class AgenticCommerceApiUserProvider implements UserProviderInterface
 
     public function refreshUser(UserInterface $user): UserInterface
     {
-        if (!$user instanceof AgenticCommerceApiUser) {
+        if (!$user instanceof AgenticCommerceDelegatedIdentity) {
             throw new UnsupportedUserException(sprintf(static::ERROR_UNSUPPORTED_USER_CLASS, $user::class));
         }
 
@@ -39,6 +39,6 @@ class AgenticCommerceApiUserProvider implements UserProviderInterface
 
     public function supportsClass(string $class): bool
     {
-        return is_a($class, AgenticCommerceApiUser::class, true);
+        return is_a($class, AgenticCommerceDelegatedIdentity::class, true);
     }
 }

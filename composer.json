@@ -66,12 +66,28 @@
         "spryker/company-business-unit": "*",
         "spryker/config": "*",
         "spryker/container": "*",
+        "spryker/country": "*",
+        "spryker/discount": "*",
+        "spryker/entity-tag": "*",
         "spryker/event-dispatcher": "*",
         "spryker/glue-application": "*",
+        "spryker/glue-storefront-api-application": "*",
+        "spryker/locale": "*",
+        "spryker/mail": "*",
+        "spryker/oauth-api": "*",
         "spryker/oauth-cryptography": "*",
+        "spryker/oauth-permission": "*",
+        "spryker/payment": "*",
+        "spryker/price": "*",
+        "spryker/price-product": "*",
         "spryker/product": "*",
         "spryker/propel": "*",
+        "spryker/quote-checkout-connector": "*",
         "spryker/router": "*",
+        "spryker/search": "*",
+        "spryker/shipment": "*",
+        "spryker/stock": "*",
+        "spryker/storage-database": "*",
         "spryker/testify": "*",
         "spryker/twig": "*"
     },
@@ -91,6 +107,7 @@
             "SprykerFeatureTest\\Zed\\AgenticCommerce\\Helper\\": "tests/SprykerFeatureTest/Zed/AgenticCommerce/_support/Helper/",
             "SprykerFeatureTest\\Zed\\AgenticCommerce\\Plugin\\": "tests/SprykerFeatureTest/Zed/AgenticCommerce/_support/Plugin/",
             "SprykerFeatureTest\\Glue\\AgenticCommerce\\Helper\\": "tests/SprykerFeatureTest/Glue/AgenticCommerce/_support/Helper/",
+            "SprykerFeatureTest\\Glue\\AgenticCommerce\\StorefrontApi\\Helper\\": "tests/SprykerFeatureTest/Glue/AgenticCommerce/StorefrontApi/_support/Helper/",
             "SprykerFeatureTest\\Yves\\AgenticCommerce\\Helper\\": "tests/SprykerFeatureTest/Yves/AgenticCommerce/_support/Helper/"
         }
     },
@@ -115,5 +132,8 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         }
+    },
+    "conflict": {
+        "spryker/api-platform": "<1.60.0"
     }
 }
