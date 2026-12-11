@@ -87,6 +87,8 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
 
     public const string PLUGINS_AGENTIC_COMMERCE_CONSENT_EVENT_RETENTION = 'PLUGINS_AGENTIC_COMMERCE_CONSENT_EVENT_RETENTION';
 
+    public const string PLUGINS_AGENTIC_COMMERCE_TOKEN_PRE_ISSUE = 'PLUGINS_AGENTIC_COMMERCE_TOKEN_PRE_ISSUE';
+
     public const string PROPEL_QUERY_OAUTH_CLIENT = 'PROPEL_QUERY_OAUTH_CLIENT';
 
     public const string PLUGINS_AGENTIC_COMMERCE_CONSENT_CONSTRAINT = 'PLUGINS_AGENTIC_COMMERCE_CONSENT_CONSTRAINT';
@@ -120,6 +122,7 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addAgenticCommerceScopeFilterPlugins($container);
         $container = $this->addAgenticCommerceConsentPostRevokePlugins($container);
         $container = $this->addAgenticCommerceConsentEventRetentionPlugins($container);
+        $container = $this->addAgenticCommerceTokenPreIssuePlugins($container);
         $container = $this->addAgenticCommerceConsentConstraintPlugins($container);
         $container = $this->addAgenticCommerceOrderConstraintCheckerPlugins($container);
         $container = $this->addAgenticCommerceOrderPlacementCheckerPlugins($container);
@@ -429,6 +432,15 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
         return $container;
     }
 
+    protected function addAgenticCommerceTokenPreIssuePlugins(Container $container): Container
+    {
+        $container->set(static::PLUGINS_AGENTIC_COMMERCE_TOKEN_PRE_ISSUE, function () {
+            return $this->getAgenticCommerceTokenPreIssuePlugins();
+        });
+
+        return $container;
+    }
+
     protected function addAgenticCommerceConsentConstraintPlugins(Container $container): Container
     {
         $container->set(static::PLUGINS_AGENTIC_COMMERCE_CONSENT_CONSTRAINT, function () {
@@ -489,6 +501,16 @@ class AgenticCommerceDependencyProvider extends AbstractBundleDependencyProvider
      * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceConsentEventRetentionPluginInterface>
      */
     protected function getAgenticCommerceConsentEventRetentionPlugins(): array
+    {
+        return [];
+    }
+
+    /**
+     * @api
+     *
+     * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceTokenPreIssuePluginInterface>
+     */
+    protected function getAgenticCommerceTokenPreIssuePlugins(): array
     {
         return [];
     }

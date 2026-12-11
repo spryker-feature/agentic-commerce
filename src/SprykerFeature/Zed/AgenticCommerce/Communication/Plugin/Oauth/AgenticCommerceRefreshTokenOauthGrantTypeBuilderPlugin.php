@@ -25,7 +25,8 @@ class AgenticCommerceRefreshTokenOauthGrantTypeBuilderPlugin extends AbstractPlu
     /**
      * {@inheritDoc}
      * - Returns the delegated access `refresh_token` grant type, which signs tokens with the delegated access key and binds them to a consent.
-     * - Issuing a token with it throws `AgenticCommerceConfigurationException` when a delegated access key equals the storefront key.
+     * - Issuing a token with it throws `AgenticCommerceConfigurationException` when the refresh token encryption key equals the storefront OAuth encryption key.
+     * - Issuing a token with it executes the `AgenticCommerceTokenPreIssuePluginInterface` stack first. A plugin that throws stops the issuing.
      *
      * @api
      */

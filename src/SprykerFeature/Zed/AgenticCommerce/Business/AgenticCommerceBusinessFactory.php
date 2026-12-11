@@ -796,6 +796,7 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     {
         return new AgenticCommerceTokenIssuer(
             $this->createStorefrontKeySeparationValidator(),
+            $this->getAgenticCommerceTokenPreIssuePlugins(),
             $this->createAgenticCommercePrivateKey(),
             $this->createRefreshTokenWriter(),
             $this->createAuthorizationDetailsBuilder(),
@@ -1059,6 +1060,14 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     public function getAgenticCommerceConsentEventRetentionPlugins(): array
     {
         return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_CONSENT_EVENT_RETENTION);
+    }
+
+    /**
+     * @return list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceTokenPreIssuePluginInterface>
+     */
+    public function getAgenticCommerceTokenPreIssuePlugins(): array
+    {
+        return $this->getProvidedDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_TOKEN_PRE_ISSUE);
     }
 
     /**

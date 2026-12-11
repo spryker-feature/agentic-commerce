@@ -25,16 +25,10 @@ class StorefrontKeySeparationValidator implements StorefrontKeySeparationValidat
     {
     }
 
-    public function assertKeysDifferFromStorefront(): void
-    {
-        $this->assertKeyPairsDiffer();
-        $this->assertRefreshTokenEncryptionKeyDiffers();
-    }
-
     /**
      * @throws \SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException
      */
-    protected function assertKeyPairsDiffer(): void
+    public function assertKeyPairDiffersFromStorefront(): void
     {
         $privateKey = $this->agenticCommerceConfig->getPrivateKey();
         $storefrontPublicKey = $this->agenticCommerceConfig->getStorefrontPublicKey();
@@ -58,7 +52,7 @@ class StorefrontKeySeparationValidator implements StorefrontKeySeparationValidat
     /**
      * @throws \SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException
      */
-    protected function assertRefreshTokenEncryptionKeyDiffers(): void
+    public function assertRefreshTokenEncryptionKeyDiffersFromStorefront(): void
     {
         if (hash_equals($this->agenticCommerceConfig->getStorefrontEncryptionKey(), $this->agenticCommerceConfig->getRefreshTokenEncryptionKey())) {
             throw new AgenticCommerceConfigurationException(

@@ -31,8 +31,12 @@ class AgenticCommerceTokenIssuer implements AgenticCommerceTokenIssuerInterface
      */
     protected const int ACCESS_TOKEN_IDENTIFIER_BYTES = 40;
 
+    /**
+     * @param list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceTokenPreIssuePluginInterface> $agenticCommerceTokenPreIssuePlugins
+     */
     public function __construct(
         protected StorefrontKeySeparationValidatorInterface $storefrontKeySeparationValidator,
+        protected array $agenticCommerceTokenPreIssuePlugins,
         protected CryptKey $agenticCommercePrivateKey,
         protected RefreshTokenWriterInterface $refreshTokenWriter,
         protected AuthorizationDetailsBuilderInterface $authorizationDetailsBuilder,
@@ -49,7 +53,8 @@ class AgenticCommerceTokenIssuer implements AgenticCommerceTokenIssuerInterface
         string $audienceResource,
         ?string $previousRefreshTokenIdentifier
     ): ResponseTypeInterface {
-        $this->storefrontKeySeparationValidator->assertKeysDifferFromStorefront();
+        $this->storefrontKeySeparationValidator->assertRefreshTokenEncryptionKeyDiffersFromStorefront();
+        $this->executeAgenticCommerceTokenPreIssuePlugins($agenticCommerceConsentTransfer);
 
         $accessTokenLifetime = new DateInterval(sprintf(static::INTERVAL_SECONDS_FORMAT, $this->agenticCommerceConfig->getAccessTokenLifetimeInSeconds()));
         $scopes = array_values(array_unique(array_merge(
@@ -91,6 +96,13 @@ class AgenticCommerceTokenIssuer implements AgenticCommerceTokenIssuerInterface
         $agenticCommerceBearerTokenResponse->setRefreshToken($agenticCommerceRefreshTokenEntity);
 
         return $agenticCommerceBearerTokenResponse;
+    }
+
+    protected function executeAgenticCommerceTokenPreIssuePlugins(AgenticCommerceConsentTransfer $agenticCommerceConsentTransfer): void
+    {
+        foreach ($this->agenticCommerceTokenPreIssuePlugins as $agenticCommerceTokenPreIssuePlugin) {
+            $agenticCommerceTokenPreIssuePlugin->preIssue($agenticCommerceConsentTransfer);
+        }
     }
 
     /**

@@ -71,7 +71,8 @@ interface AgenticCommerceConstants
     /**
      * Specification:
      * - Private key contents (PEM, Privacy-Enhanced Mail) used to sign delegated access tokens.
-     * - Must differ from the storefront OAuth key pair, so storefront validation rejects delegated access tokens by construction.
+     * - May be the storefront OAuth private key. A key pair of its own is recommended in production: storefront validation then rejects delegated access tokens on the signature, and the delegated access keys rotate without touching the storefront.
+     * - `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin` refuses to issue tokens while the key pair equals the storefront OAuth key pair.
      *
      * @api
      */
@@ -80,7 +81,7 @@ interface AgenticCommerceConstants
     /**
      * Specification:
      * - Public key contents (PEM, Privacy-Enhanced Mail) used to verify delegated access tokens.
-     * - Must never be added to the storefront OAuth public key configuration.
+     * - May be the storefront OAuth public key. See `AgenticCommerceConstants::PRIVATE_KEY`.
      *
      * @api
      */
@@ -89,7 +90,8 @@ interface AgenticCommerceConstants
     /**
      * Specification:
      * - Base64-encoded key that encrypts delegated access refresh tokens.
-     * - Must differ from `\Spryker\Shared\Oauth\OauthConstants::ENCRYPTION_KEY`, so the storefront refresh grant can never redeem a delegated access refresh token and the other way round.
+     * - Must differ from `\Spryker\Shared\Oauth\OauthConstants::ENCRYPTION_KEY`, also when the key pair is shared: the storefront refresh grant would otherwise redeem a delegated access refresh token as a storefront token.
+     * - Token issuing throws `AgenticCommerceConfigurationException` while the key equals `\Spryker\Shared\Oauth\OauthConstants::ENCRYPTION_KEY`.
      *
      * @api
      */

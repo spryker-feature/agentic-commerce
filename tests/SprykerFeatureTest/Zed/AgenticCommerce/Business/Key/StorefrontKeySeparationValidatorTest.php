@@ -77,7 +77,8 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->setKeys($delegatedAccessPrivateKey, $storefrontPublicKey, static::REFRESH_TOKEN_ENCRYPTION_KEY);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertRefreshTokenEncryptionKeyDiffersFromStorefront();
 
         // Assert
         $this->addToAssertionCount(1);
@@ -93,7 +94,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->expectException(AgenticCommerceConfigurationException::class);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
     }
 
     public function testGivenTheRefreshTokenEncryptionKeyEqualToTheStorefrontEncryptionKeyWhenTheKeysAreCheckedThenAConfigurationExceptionIsThrown(): void
@@ -107,7 +108,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->expectException(AgenticCommerceConfigurationException::class);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertRefreshTokenEncryptionKeyDiffersFromStorefront();
     }
 
     public function testGivenNoStorefrontPublicKeyWhenTheKeysAreCheckedThenTheKeyPairCheckIsSkipped(): void
@@ -116,7 +117,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->setKeys(static::UNREADABLE_KEY, '', static::REFRESH_TOKEN_ENCRYPTION_KEY);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
 
         // Assert
         $this->addToAssertionCount(1);
@@ -133,7 +134,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->expectExceptionMessageMatches(static::EXCEPTION_MESSAGE_STOREFRONT_KEY_UNPARSABLE);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
     }
 
     public function testGivenADelegatedAccessPrivateKeyThatCannotBeReadWhenTheKeysAreCheckedThenAConfigurationExceptionIsThrown(): void
@@ -147,7 +148,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->expectExceptionMessageMatches(static::EXCEPTION_MESSAGE_PRIVATE_KEY_UNREADABLE);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
     }
 
     public function testGivenTheStorefrontPublicKeyOfTheDelegatedKeyPairInPkcs1FormWhenTheKeysAreCheckedThenAConfigurationExceptionIsThrown(): void
@@ -161,7 +162,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->expectExceptionMessageMatches(static::EXCEPTION_MESSAGE_KEY_PAIRS_EQUAL);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
     }
 
     /**
@@ -179,7 +180,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->expectExceptionMessageMatches(static::EXCEPTION_MESSAGE_KEY_PAIRS_EQUAL);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
     }
 
     /**
@@ -201,7 +202,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->setKeys($delegatedAccessPrivateKey, static::FILE_PATH_PREFIX . $this->haveKeyFile($storefrontPublicKey), static::REFRESH_TOKEN_ENCRYPTION_KEY);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
 
         // Assert
         $this->addToAssertionCount(1);
@@ -222,7 +223,7 @@ class StorefrontKeySeparationValidatorTest extends Unit
         $this->expectExceptionMessageMatches(static::EXCEPTION_MESSAGE_KEY_FILE_UNUSABLE);
 
         // Act
-        $this->createStorefrontKeySeparationValidator()->assertKeysDifferFromStorefront();
+        $this->createStorefrontKeySeparationValidator()->assertKeyPairDiffersFromStorefront();
     }
 
     /**

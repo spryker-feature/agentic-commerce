@@ -398,6 +398,14 @@ class AgenticCommerceHelper extends Module
     }
 
     /**
+     * @param list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceTokenPreIssuePluginInterface> $tokenPreIssuePlugins
+     */
+    public function setTokenPreIssuePlugins(array $tokenPreIssuePlugins): void
+    {
+        $this->getDependencyHelper()->setDependency(AgenticCommerceDependencyProvider::PLUGINS_AGENTIC_COMMERCE_TOKEN_PRE_ISSUE, $tokenPreIssuePlugins);
+    }
+
+    /**
      * @param list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceScopeFilterPluginInterface> $scopeFilterPlugins
      */
     public function setScopeFilterPlugins(array $scopeFilterPlugins): void

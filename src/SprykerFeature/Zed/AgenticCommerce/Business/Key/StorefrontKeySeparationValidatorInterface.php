@@ -14,5 +14,10 @@ interface StorefrontKeySeparationValidatorInterface
     /**
      * @throws \SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException
      */
-    public function assertKeysDifferFromStorefront(): void;
+    public function assertKeyPairDiffersFromStorefront(): void;
+
+    /**
+     * @throws \SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException
+     */
+    public function assertRefreshTokenEncryptionKeyDiffersFromStorefront(): void;
 }
