@@ -171,7 +171,7 @@ class StorefrontSubRequestInvoker implements StorefrontSubRequestInvokerInterfac
     }
 
     /**
-     * @SuppressWarnings(PHPMD.UndefinedVariable)
+     * @SuppressWarnings("PHPMD.UndefinedVariable")
      *
      * @param array<string, mixed> $body
      */
