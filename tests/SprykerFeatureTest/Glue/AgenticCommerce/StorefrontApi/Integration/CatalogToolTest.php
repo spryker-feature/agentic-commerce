@@ -93,6 +93,27 @@ class CatalogToolTest extends StorefrontApiTestCase
         $this->assertSame([static::KEY_PRICE, 'prices'], array_keys($toolPrices[0]));
     }
 
+    public function testGivenAProductWhenGettingItThenTheVariantSkusTheCartTakesAreReturned(): void
+    {
+        // Arrange
+        $companyUserTransfer = $this->tester->havePublishedCompanyUser();
+        $productConcreteTransfer = $this->tester->havePublishedProductWithAbstractPrice(static::GROSS_AMOUNT);
+        $this->tester->haveDelegatedAccessContext(
+            [AgenticCommerceConfig::SCOPE_CATALOG_READ],
+            $companyUserTransfer->getCustomerOrFail(),
+            $companyUserTransfer,
+            static::MCP_RESOURCE_NAME,
+        );
+
+        // Act
+        $response = $this->tester->callMcpTool(static::TOOL_GET_PRODUCT, [static::ARGUMENT_SKU => $productConcreteTransfer->getAbstractSkuOrFail()]);
+
+        // Assert
+        $this->assertSame(Response::HTTP_OK, $this->tester->grabToolResult(AgenticCommerceMcpHelper::KEY_STATUS), (string)$response->getContent());
+        $attributes = $this->tester->grabToolResult(AgenticCommerceMcpHelper::KEY_DATA)['data']['attributes'] ?? [];
+        $this->assertSame([$productConcreteTransfer->getSkuOrFail()], $attributes['attribute_map']['product_concrete_ids'] ?? null, (string)$response->getContent());
+    }
+
     public function testGivenAnEncodedSlashInTheSkuWhenGettingTheProductThenTheResultIs400(): void
     {
         // Arrange

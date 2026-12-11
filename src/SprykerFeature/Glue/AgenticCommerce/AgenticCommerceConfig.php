@@ -192,7 +192,7 @@ class AgenticCommerceConfig extends AbstractBundleConfig
     public function getProductResultShape(): array
     {
         return [
-            'abstract-products' => ['sku', 'name', 'description', 'attributes', 'concreteProductSkus'],
+            'abstract-products' => ['sku', 'name', 'description', 'attributes', 'attributeMap' => ['product_concrete_ids']],
             'abstract-product-prices' => ['price', 'prices'],
             'abstract-product-availabilities' => ['availability', 'quantity'],
         ];

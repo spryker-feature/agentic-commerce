@@ -48,7 +48,7 @@ class CatalogToolResultTest extends Unit
                 'name' => 'Camera <script>alert(1)</script>',
                 'description' => "Nice\u{0000} camera",
                 'metaTitle' => 'dropped',
-                'concreteProductSkus' => ['001_1'],
+                'attributeMap' => ['product_concrete_ids' => ['001_1'], 'super_attributes' => ['color' => ['White']]],
             ]],
             'included' => [
                 ['type' => 'abstract-product-prices', 'id' => '001', 'attributes' => ['price' => 100, 'prices' => [['grossAmount' => 100]], 'abstractProductSku' => '001']],
@@ -62,7 +62,7 @@ class CatalogToolResultTest extends Unit
 
         // Assert
         $this->assertTrue($result->getOk());
-        $this->assertSame(['sku' => '001', 'name' => 'Camera', 'description' => 'Nice camera', 'concrete_product_skus' => ['001_1']], $result->getData()['data']['attributes']);
+        $this->assertSame(['sku' => '001', 'name' => 'Camera', 'description' => 'Nice camera', 'attribute_map' => ['product_concrete_ids' => ['001_1']]], $result->getData()['data']['attributes']);
         $this->assertSame(
             [
                 ['type' => 'abstract-product-prices', 'id' => '001', 'attributes' => ['price' => 100, 'prices' => [['gross_amount' => 100]]]],
@@ -70,6 +70,60 @@ class CatalogToolResultTest extends Unit
             ],
             $result->getData()['included'],
         );
+    }
+
+    public function testGivenANumericVariantSkuWhenGetProductThenItIsReturnedAsAString(): void
+    {
+        // Arrange
+        $tool = $this->createGetProductTool($this->createInvokerAnswering([
+            'data' => [
+                'type' => 'abstract-products',
+                'id' => '001',
+                'attributes' => ['sku' => '001', 'attributeMap' => ['product_concrete_ids' => [3044356644, '001_1']]],
+            ],
+        ]));
+
+        // Act
+        $result = $tool->execute([GetProductTool::ARGUMENT_SKU => '001']);
+
+        // Assert
+        $this->assertSame(['3044356644', '001_1'], $result->getData()['data']['attributes']['attribute_map']['product_concrete_ids']);
+    }
+
+    public function testGivenAnAttributeMapWithoutVariantSkusWhenGetProductThenNoVariantSkusAreReturned(): void
+    {
+        // Arrange
+        $tool = $this->createGetProductTool($this->createInvokerAnswering([
+            'data' => [
+                'type' => 'abstract-products',
+                'id' => '001',
+                'attributes' => ['sku' => '001', 'attributeMap' => ['super_attributes' => ['color' => ['White']]]],
+            ],
+        ]));
+
+        // Act
+        $result = $tool->execute([GetProductTool::ARGUMENT_SKU => '001']);
+
+        // Assert
+        $this->assertSame(['sku' => '001', 'attribute_map' => []], $result->getData()['data']['attributes']);
+    }
+
+    public function testGivenAProductWithoutAnAttributeMapWhenGetProductThenTheResultHasNoAttributeMap(): void
+    {
+        // Arrange
+        $tool = $this->createGetProductTool($this->createInvokerAnswering([
+            'data' => [
+                'type' => 'abstract-products',
+                'id' => '001',
+                'attributes' => ['sku' => '001', 'name' => 'Camera'],
+            ],
+        ]));
+
+        // Act
+        $result = $tool->execute([GetProductTool::ARGUMENT_SKU => '001']);
+
+        // Assert
+        $this->assertSame(['sku' => '001', 'name' => 'Camera'], $result->getData()['data']['attributes']);
     }
 
     /**

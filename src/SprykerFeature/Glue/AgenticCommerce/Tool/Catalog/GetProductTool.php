@@ -32,6 +32,14 @@ class GetProductTool implements ToolInterface
 
     protected const string INCLUDE_PRICES_AND_AVAILABILITIES = 'abstract-product-prices,abstract-product-availabilities';
 
+    protected const string KEY_DATA = 'data';
+
+    protected const string KEY_ATTRIBUTES = 'attributes';
+
+    protected const string KEY_ATTRIBUTE_MAP = 'attribute_map';
+
+    protected const string KEY_PRODUCT_CONCRETE_IDS = 'product_concrete_ids';
+
     public function __construct(
         protected ToolAccessGuardInterface $toolAccessGuard,
         protected StorefrontSubRequestInvokerInterface $storefrontSubRequestInvoker,
@@ -75,6 +83,29 @@ class GetProductTool implements ToolInterface
             return $agenticCommerceToolResultTransfer;
         }
 
-        return $agenticCommerceToolResultTransfer->setData($this->toolResultShaper->shape($agenticCommerceToolResultTransfer->getData(), $this->agenticCommerceConfig->getProductResultShape()));
+        $shapedData = $this->toolResultShaper->shape($agenticCommerceToolResultTransfer->getData(), $this->agenticCommerceConfig->getProductResultShape());
+
+        return $agenticCommerceToolResultTransfer->setData($this->castVariantSkusToStrings($shapedData));
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    protected function castVariantSkusToStrings(array $data): array
+    {
+        $variantSkus = $data[static::KEY_DATA][static::KEY_ATTRIBUTES][static::KEY_ATTRIBUTE_MAP][static::KEY_PRODUCT_CONCRETE_IDS] ?? null;
+
+        if (!is_array($variantSkus)) {
+            return $data;
+        }
+
+        $data[static::KEY_DATA][static::KEY_ATTRIBUTES][static::KEY_ATTRIBUTE_MAP][static::KEY_PRODUCT_CONCRETE_IDS] = array_map(
+            fn (mixed $variantSku): mixed => is_int($variantSku) ? (string)$variantSku : $variantSku,
+            $variantSkus,
+        );
+
+        return $data;
     }
 }
