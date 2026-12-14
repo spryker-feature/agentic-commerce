@@ -1,5 +1,6 @@
 {
     "include": {
+        "nelmio/cors-bundle": "The project registers NelmioCorsBundle in the Glue bundles and configures its CORS rule for the delegated access paths, which no PHP class of the module references.",
         "spryker-shop/shop-ui": "ShopUi provides the page layouts and molecules the templates extend.",
         "spryker/money": "The Back Office order block and the Yves consent and Connected apps templates format the order limit with the Twig money filter, which no PHP class references.",
         "spryker/permission": "The company role permission scope filter grants a scope only when a role holds its permission key, so the feature requires the permission module.",
