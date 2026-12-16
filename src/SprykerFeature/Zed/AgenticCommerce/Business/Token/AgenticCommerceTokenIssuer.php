@@ -53,6 +53,10 @@ class AgenticCommerceTokenIssuer implements AgenticCommerceTokenIssuerInterface
     ): ResponseTypeInterface {
         $this->executeAgenticCommerceTokenPreIssuePlugins($agenticCommerceConsentTransfer);
 
+        if ($userIdentifier === '') {
+            throw OAuthServerException::invalidGrant(TokenConsentReader::ERROR_CONSENT_NOT_USABLE);
+        }
+
         $accessTokenLifetime = new DateInterval(sprintf(static::INTERVAL_SECONDS_FORMAT, $this->agenticCommerceConfig->getAccessTokenLifetimeInSeconds()));
         $scopes = array_values(array_unique(array_merge(
             $this->agenticCommerceConfig->getIdentityScopes($agenticCommerceConsentTransfer->getPrincipalTypeOrFail()),
@@ -112,6 +116,10 @@ class AgenticCommerceTokenIssuer implements AgenticCommerceTokenIssuerInterface
         $scopeEntities = [];
 
         foreach ($scopeIdentifiers as $scopeIdentifier) {
+            if ($scopeIdentifier === '') {
+                continue;
+            }
+
             $scopeEntity = new AgenticCommerceScopeEntity();
             $scopeEntity->setIdentifier($scopeIdentifier);
             $scopeEntities[] = $scopeEntity;

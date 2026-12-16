@@ -14,6 +14,7 @@ use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
 use League\OAuth2\Server\CryptKey;
+use League\OAuth2\Server\CryptKeyInterface;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Entities\Traits\EntityTrait;
@@ -27,7 +28,7 @@ class AgenticCommerceAccessTokenEntity implements AccessTokenEntityInterface
 
     protected const string UNUSED_VERIFICATION_KEY = 'empty';
 
-    protected CryptKey $privateKey;
+    protected CryptKey|CryptKeyInterface $privateKey;
 
     protected string $issuer = '';
 
@@ -44,7 +45,7 @@ class AgenticCommerceAccessTokenEntity implements AccessTokenEntityInterface
 
     protected ?DateTimeImmutable $issuedAt = null;
 
-    public function setPrivateKey(CryptKey $privateKey): void
+    public function setPrivateKey(CryptKey|CryptKeyInterface $privateKey): void
     {
         $this->privateKey = $privateKey;
     }
@@ -96,6 +97,11 @@ class AgenticCommerceAccessTokenEntity implements AccessTokenEntityInterface
     }
 
     public function __toString(): string
+    {
+        return $this->toString();
+    }
+
+    public function toString(): string
     {
         /** @var non-empty-string $privateKeyContents */
         $privateKeyContents = $this->privateKey->getKeyContents();

@@ -101,6 +101,7 @@ class AgenticCommerceRefreshTokenGrantType extends AbstractAgenticCommerceGrantT
     {
         $encryptedRefreshToken = $this->getRequestParameter(static::REQUEST_PARAMETER_REFRESH_TOKEN, $request);
 
+        /** @phpstan-ignore identical.alwaysFalse */
         if (!is_string($encryptedRefreshToken) || $encryptedRefreshToken === '') {
             throw OAuthServerException::invalidRequest(static::REQUEST_PARAMETER_REFRESH_TOKEN);
         }

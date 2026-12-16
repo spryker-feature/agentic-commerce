@@ -32,8 +32,11 @@ class RefreshTokenWriter implements RefreshTokenWriterInterface
         DateTimeImmutable $expiryDateTime,
         AccessTokenEntityInterface $accessTokenEntity
     ): AgenticCommerceRefreshTokenEntity {
+        /** @var non-empty-string $refreshTokenIdentifier */
+        $refreshTokenIdentifier = $this->refreshTokenIdentifierGenerator->generate($consentUuid);
+
         $agenticCommerceRefreshTokenEntity = new AgenticCommerceRefreshTokenEntity();
-        $agenticCommerceRefreshTokenEntity->setIdentifier($this->refreshTokenIdentifierGenerator->generate($consentUuid));
+        $agenticCommerceRefreshTokenEntity->setIdentifier($refreshTokenIdentifier);
         $agenticCommerceRefreshTokenEntity->setExpiryDateTime($expiryDateTime);
         $agenticCommerceRefreshTokenEntity->setAccessToken($accessTokenEntity);
 

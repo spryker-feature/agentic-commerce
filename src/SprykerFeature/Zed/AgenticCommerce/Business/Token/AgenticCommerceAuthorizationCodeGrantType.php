@@ -159,6 +159,7 @@ class AgenticCommerceAuthorizationCodeGrantType extends AbstractAgenticCommerceG
     {
         $encryptedAuthorizationCode = $this->getRequestParameter(static::REQUEST_PARAMETER_CODE, $request);
 
+        /** @phpstan-ignore identical.alwaysFalse */
         if (!is_string($encryptedAuthorizationCode) || $encryptedAuthorizationCode === '') {
             throw OAuthServerException::invalidRequest(static::REQUEST_PARAMETER_CODE);
         }
