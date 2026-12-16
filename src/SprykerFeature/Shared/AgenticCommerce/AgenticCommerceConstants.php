@@ -72,7 +72,6 @@ interface AgenticCommerceConstants
      * Specification:
      * - Private key contents (PEM, Privacy-Enhanced Mail) used to sign delegated access tokens.
      * - May be the storefront OAuth private key. A key pair of its own is recommended in production: storefront validation then rejects delegated access tokens on the signature, and the delegated access keys rotate without touching the storefront.
-     * - `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin` refuses to issue tokens while the key pair equals the storefront OAuth key pair.
      *
      * @api
      */

@@ -376,7 +376,7 @@ class AgenticCommerceConfig extends AbstractBundleConfig
 
     /**
      * Specification:
-     * - Returns the key that encrypts delegated access refresh tokens; it must differ from the storefront OAuth encryption key.
+     * - Returns the key that encrypts delegated access refresh tokens.
      * - Throws when the key is not configured.
      *
      * @api

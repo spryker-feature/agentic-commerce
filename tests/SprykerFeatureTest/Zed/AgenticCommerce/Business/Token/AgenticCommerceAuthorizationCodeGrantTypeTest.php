@@ -32,8 +32,6 @@ use Spryker\Shared\Oauth\OauthConstants;
 use Spryker\Zed\Oauth\Business\OauthBusinessFactory;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConstants;
-use SprykerFeature\Shared\AgenticCommerce\Exception\AgenticCommerceConfigurationException;
-use SprykerFeature\Zed\AgenticCommerce\Communication\Plugin\AgenticCommerce\AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin;
 use SprykerFeatureTest\Shared\AgenticCommerce\Helper\AgenticCommerceHelper;
 use SprykerFeatureTest\Zed\AgenticCommerce\AgenticCommerceBusinessTester;
 use SprykerFeatureTest\Zed\AgenticCommerce\Plugin\FakeAuthorizationDetailsAwareConstraintPlugin;
@@ -501,45 +499,38 @@ class AgenticCommerceAuthorizationCodeGrantTypeTest extends Unit
         $this->assertNull($oauthResponseTransfer->getAccessToken());
     }
 
-    public function testGivenARefreshTokenEncryptionKeyEqualToTheStorefrontEncryptionKeyAndNoTokenPreIssuePluginWhenACodeIsExchangedThenAConfigurationExceptionIsThrownBeforeAnyRefreshTokenIsStored(): void
+    public function testGivenARefreshTokenEncryptionKeyEqualToTheStorefrontEncryptionKeyAndNoTokenPreIssuePluginWhenACodeIsExchangedThenTheTokensAreIssued(): void
     {
         // Arrange
         $agenticCommerceConsentTransfer = $this->haveUsableConsent();
         $this->tester->setConfig(AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY, static::STOREFRONT_ENCRYPTION_KEY);
-        $requestParameters = $this->createTokenRequestParameters($agenticCommerceConsentTransfer);
-
-        $agenticCommerceConfigurationException = null;
 
         // Act
-        try {
-            $this->requestTokens($requestParameters);
-        } catch (AgenticCommerceConfigurationException $agenticCommerceConfigurationException) {
-        }
+        $tokenResponse = $this->requestTokens($this->createTokenRequestParameters($agenticCommerceConsentTransfer));
 
         // Assert
-        $this->assertInstanceOf(AgenticCommerceConfigurationException::class, $agenticCommerceConfigurationException);
-        $this->assertNull($this->tester->findConsentRefreshTokenIdentifier($agenticCommerceConsentTransfer->getUuidOrFail()));
+        $this->assertTrue($this->isDecryptableWith($tokenResponse[static::RESPONSE_KEY_REFRESH_TOKEN], static::STOREFRONT_ENCRYPTION_KEY));
+        $this->assertNotNull($this->tester->findConsentRefreshTokenIdentifier($agenticCommerceConsentTransfer->getUuidOrFail()));
     }
 
-    public function testGivenTheDelegatedKeyPairEqualToTheStorefrontKeyPairAndTheKeySeparationPluginWhenACodeIsExchangedThenAConfigurationExceptionIsThrownBeforeAnyRefreshTokenIsStored(): void
+    public function testGivenARefreshTokenEncryptionKeyEqualToTheStorefrontEncryptionKeyWhenTheDelegatedAccessRefreshTokenIsSentToTheStorefrontRefreshGrantThenItIsRejected(): void
     {
         // Arrange
         $agenticCommerceConsentTransfer = $this->haveUsableConsent();
-        $this->tester->setConfig(OauthConstants::PUBLIC_KEY_PATH, $this->delegatedAccessPublicKey);
-        $this->tester->setTokenPreIssuePlugins([new AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin()]);
-        $requestParameters = $this->createTokenRequestParameters($agenticCommerceConsentTransfer);
-
-        $agenticCommerceConfigurationException = null;
+        $this->tester->setConfig(AgenticCommerceConstants::REFRESH_TOKEN_ENCRYPTION_KEY, static::STOREFRONT_ENCRYPTION_KEY);
+        $tokenResponse = $this->requestTokens($this->createTokenRequestParameters($agenticCommerceConsentTransfer));
+        $oauthRequestTransfer = (new OauthRequestTransfer())
+            ->setGrantType(static::GRANT_TYPE_REFRESH_TOKEN)
+            ->setRefreshToken($tokenResponse[static::RESPONSE_KEY_REFRESH_TOKEN]);
 
         // Act
-        try {
-            $this->requestTokens($requestParameters);
-        } catch (AgenticCommerceConfigurationException $agenticCommerceConfigurationException) {
-        }
+        $oauthResponseTransfer = $this->tester->getLocator()->oauth()->facade()->processAccessTokenRequest($oauthRequestTransfer);
 
         // Assert
-        $this->assertInstanceOf(AgenticCommerceConfigurationException::class, $agenticCommerceConfigurationException);
-        $this->assertNull($this->tester->findConsentRefreshTokenIdentifier($agenticCommerceConsentTransfer->getUuidOrFail()));
+        $this->assertFalse($oauthResponseTransfer->getIsValid());
+        $this->assertSame(static::ERROR_INVALID_REQUEST, $oauthResponseTransfer->getErrorOrFail()->getErrorType());
+        $this->assertSame(static::ERROR_MESSAGE_INVALID_REFRESH_TOKEN, $oauthResponseTransfer->getErrorOrFail()->getMessage());
+        $this->assertNull($oauthResponseTransfer->getAccessToken());
     }
 
     /**

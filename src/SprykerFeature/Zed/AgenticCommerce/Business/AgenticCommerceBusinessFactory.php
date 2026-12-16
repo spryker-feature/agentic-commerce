@@ -795,7 +795,6 @@ class AgenticCommerceBusinessFactory extends AbstractBusinessFactory
     public function createAgenticCommerceTokenIssuer(): AgenticCommerceTokenIssuerInterface
     {
         return new AgenticCommerceTokenIssuer(
-            $this->createStorefrontKeySeparationValidator(),
             $this->getAgenticCommerceTokenPreIssuePlugins(),
             $this->createAgenticCommercePrivateKey(),
             $this->createRefreshTokenWriter(),

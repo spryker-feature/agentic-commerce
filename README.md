@@ -109,7 +109,7 @@ Set these `AgenticCommerceConstants` in `config/Shared/config_default.php`, and 
 | `MCP_RESOURCE_URI` | The Glue storefront URL plus `/mcp`. The resource of the tools is not declared while it is empty. |
 | `AUTHORIZATION_ENDPOINT` | Absolute URL of `/connect/authorize` on the Yves host. |
 | `PRIVATE_KEY`, `PUBLIC_KEY` | Key pair in PEM (Privacy-Enhanced Mail) format that signs delegated access tokens. Create a key pair of its own for each environment. Only the demo shops, CI and local development reuse the storefront OAuth key pair. |
-| `REFRESH_TOKEN_ENCRYPTION_KEY` | Key that encrypts refresh tokens. It must differ from the storefront `OauthConstants::ENCRYPTION_KEY`, also in the demo shops: otherwise the storefront refresh grant redeems a delegated access refresh token as a storefront token. Token issuing throws while they are equal. |
+| `REFRESH_TOKEN_ENCRYPTION_KEY` | Key that encrypts refresh tokens. Create a key of its own for each environment. Only the demo shops, CI and local development reuse the storefront `OauthConstants::ENCRYPTION_KEY`. |
 | `DYNAMIC_CLIENT_REGISTRATION_ENABLED` | Serves `POST /oauth/register`. Defaults to `false`. |
 
 ## Register the bundle and wire the project
@@ -128,7 +128,7 @@ The resources in `resources/api/storefront/` are found as soon as the module is 
 - `Pyz\Client\Oauth\OauthDependencyProvider::getAccessTokenValidatorPlugins()`: add `AgenticCommerceTokenRejectingAccessTokenValidatorPlugin`.
 - `Pyz\Zed\Oauth\OauthDependencyProvider`: add `AgenticCommerceAuthorizationCodeOauthRequestGrantTypeConfigurationProviderPlugin` and `AgenticCommerceRefreshTokenOauthRequestGrantTypeConfigurationProviderPlugin`.
 - `Pyz\Service\AgenticCommerce\AgenticCommerceDependencyProvider`: return `PrincipalAgenticCommerceProtectedResourceProviderPlugin` and `McpAgenticCommerceProtectedResourceProviderPlugin` from `getAgenticCommerceProtectedResourceProviderPlugins()`, and `CommerceAgenticCommerceMcpToolScopeProviderPlugin` from `getAgenticCommerceMcpToolScopeProviderPlugins()`.
-- `Pyz\Zed\AgenticCommerce\AgenticCommerceDependencyProvider`: return `AgenticCommerceCustomerPrincipalResolverPlugin` (and for B2B `AgenticCommerceCompanyUserPrincipalResolverPlugin`) as principal resolvers. Return `AgenticCommercePrincipalScopeProviderPlugin`, `AgenticCommerceCatalogScopeProviderPlugin`, `AgenticCommerceCompanyScopeProviderPlugin`, `AgenticCommerceCartScopeProviderPlugin` and `AgenticCommerceOrderScopeProviderPlugin` as scope providers. With keys of its own, return `AgenticCommerceStorefrontKeySeparationTokenPreIssuePlugin` from `getAgenticCommerceTokenPreIssuePlugins()`: it refuses to issue tokens while the key pair equals the storefront OAuth key pair.
+- `Pyz\Zed\AgenticCommerce\AgenticCommerceDependencyProvider`: return `AgenticCommerceCustomerPrincipalResolverPlugin` (and for B2B `AgenticCommerceCompanyUserPrincipalResolverPlugin`) as principal resolvers. Return `AgenticCommercePrincipalScopeProviderPlugin`, `AgenticCommerceCatalogScopeProviderPlugin`, `AgenticCommerceCompanyScopeProviderPlugin`, `AgenticCommerceCartScopeProviderPlugin` and `AgenticCommerceOrderScopeProviderPlugin` as scope providers.
 
 Then deploy:
 

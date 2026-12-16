@@ -18,7 +18,6 @@ use League\OAuth2\Server\Exception\OAuthServerException;
 use League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
 use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\AuthorizationDetailsBuilderInterface;
-use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidatorInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\League\AgenticCommerceAccessTokenEntity;
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\League\AgenticCommerceScopeEntity;
 
@@ -35,7 +34,6 @@ class AgenticCommerceTokenIssuer implements AgenticCommerceTokenIssuerInterface
      * @param list<\SprykerFeature\Zed\AgenticCommerce\Dependency\Plugin\AgenticCommerceTokenPreIssuePluginInterface> $agenticCommerceTokenPreIssuePlugins
      */
     public function __construct(
-        protected StorefrontKeySeparationValidatorInterface $storefrontKeySeparationValidator,
         protected array $agenticCommerceTokenPreIssuePlugins,
         protected CryptKey $agenticCommercePrivateKey,
         protected RefreshTokenWriterInterface $refreshTokenWriter,
@@ -53,7 +51,6 @@ class AgenticCommerceTokenIssuer implements AgenticCommerceTokenIssuerInterface
         string $audienceResource,
         ?string $previousRefreshTokenIdentifier
     ): ResponseTypeInterface {
-        $this->storefrontKeySeparationValidator->assertRefreshTokenEncryptionKeyDiffersFromStorefront();
         $this->executeAgenticCommerceTokenPreIssuePlugins($agenticCommerceConsentTransfer);
 
         $accessTokenLifetime = new DateInterval(sprintf(static::INTERVAL_SECONDS_FORMAT, $this->agenticCommerceConfig->getAccessTokenLifetimeInSeconds()));
