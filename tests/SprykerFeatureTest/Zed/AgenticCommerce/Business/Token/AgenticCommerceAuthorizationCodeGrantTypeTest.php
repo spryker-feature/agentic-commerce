@@ -494,7 +494,7 @@ class AgenticCommerceAuthorizationCodeGrantTypeTest extends Unit
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
-        $this->assertSame(static::ERROR_INVALID_REQUEST, $oauthResponseTransfer->getErrorOrFail()->getErrorType());
+        $this->assertSame(OAuthServerException::invalidRefreshToken()->getErrorType(), $oauthResponseTransfer->getErrorOrFail()->getErrorType());
         $this->assertSame(static::ERROR_MESSAGE_INVALID_REFRESH_TOKEN, $oauthResponseTransfer->getErrorOrFail()->getMessage());
         $this->assertNull($oauthResponseTransfer->getAccessToken());
     }
@@ -528,7 +528,7 @@ class AgenticCommerceAuthorizationCodeGrantTypeTest extends Unit
 
         // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
-        $this->assertSame(static::ERROR_INVALID_REQUEST, $oauthResponseTransfer->getErrorOrFail()->getErrorType());
+        $this->assertSame(OAuthServerException::invalidRefreshToken()->getErrorType(), $oauthResponseTransfer->getErrorOrFail()->getErrorType());
         $this->assertSame(static::ERROR_MESSAGE_INVALID_REFRESH_TOKEN, $oauthResponseTransfer->getErrorOrFail()->getMessage());
         $this->assertNull($oauthResponseTransfer->getAccessToken());
     }

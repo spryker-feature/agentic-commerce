@@ -21,7 +21,6 @@ use Spryker\Zed\Oauth\Business\Model\League\Entities\ClientEntity;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig as SharedAgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\AgenticCommerceConfig;
 use SprykerFeature\Zed\AgenticCommerce\Business\Authorization\AuthorizationDetailsBuilderInterface;
-use SprykerFeature\Zed\AgenticCommerce\Business\Key\StorefrontKeySeparationValidatorInterface;
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\AgenticCommerceTokenIssuer;
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\League\AgenticCommerceRefreshTokenEntity;
 use SprykerFeature\Zed\AgenticCommerce\Business\Token\RefreshTokenWriterInterface;
@@ -122,7 +121,7 @@ class AgenticCommerceTokenIssuerTest extends Unit
         $authorizationDetailsBuilderMock->method('buildAuthorizationDetails')->willReturn([]);
 
         return new AgenticCommerceTokenIssuer(
-            $this->createMock(StorefrontKeySeparationValidatorInterface::class),
+            [],
             $this->createMock(CryptKey::class),
             $refreshTokenWriter,
             $authorizationDetailsBuilderMock,
