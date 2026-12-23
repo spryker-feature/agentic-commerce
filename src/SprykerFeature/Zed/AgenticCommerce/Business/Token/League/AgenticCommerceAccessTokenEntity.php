@@ -13,22 +13,20 @@ use DateTimeImmutable;
 use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Key\InMemory;
 use Lcobucci\JWT\Signer\Rsa\Sha256;
-use League\OAuth2\Server\CryptKey;
-use League\OAuth2\Server\CryptKeyInterface;
 use League\OAuth2\Server\Entities\AccessTokenEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
+use League\OAuth2\Server\Entities\Traits\AccessTokenTrait;
 use League\OAuth2\Server\Entities\Traits\EntityTrait;
 use League\OAuth2\Server\Entities\Traits\TokenEntityTrait;
 use SprykerFeature\Shared\AgenticCommerce\AgenticCommerceConfig;
 
 class AgenticCommerceAccessTokenEntity implements AccessTokenEntityInterface
 {
+    use AccessTokenTrait;
     use EntityTrait;
     use TokenEntityTrait;
 
     protected const string UNUSED_VERIFICATION_KEY = 'empty';
-
-    protected CryptKey|CryptKeyInterface $privateKey;
 
     protected string $issuer = '';
 
@@ -44,11 +42,6 @@ class AgenticCommerceAccessTokenEntity implements AccessTokenEntityInterface
     protected array $authorizationDetails = [];
 
     protected ?DateTimeImmutable $issuedAt = null;
-
-    public function setPrivateKey(CryptKey|CryptKeyInterface $privateKey): void
-    {
-        $this->privateKey = $privateKey;
-    }
 
     public function setIssuer(string $issuer): void
     {

@@ -10,8 +10,6 @@ declare(strict_types = 1);
 namespace SprykerFeature\Zed\AgenticCommerce\Business\Token;
 
 use Generated\Shared\Transfer\AgenticCommerceConsentTransfer;
-use League\OAuth2\Server\CryptKey;
-use League\OAuth2\Server\CryptKeyInterface;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use League\OAuth2\Server\Grant\AbstractGrant;
 use League\OAuth2\Server\Repositories\AccessTokenRepositoryInterface;
@@ -27,10 +25,6 @@ abstract class AbstractAgenticCommerceGrantType extends AbstractGrant implements
     }
 
     public function setAccessTokenRepository(AccessTokenRepositoryInterface $accessTokenRepository): void
-    {
-    }
-
-    public function setPrivateKey(CryptKey|CryptKeyInterface $privateKey): void
     {
     }
 
